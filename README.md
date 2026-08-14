@@ -1,2 +1,31 @@
-# goalmasteracademy
-jeu pour enfant 
+# Goal Master Academy
+
+Tranche verticale web mobile réalisée ticket par ticket selon le Build 1 v0.1.
+
+## Prérequis
+
+- Node.js 22 ou version LTS compatible
+- npm
+
+## Commandes
+
+```bash
+npm install
+npm run dev
+npm test
+npm run lint
+npm run build
+npm run test:e2e:install
+npm run test:e2e
+```
+
+Le serveur Vite écoute sur `0.0.0.0`, ce qui permet un lancement direct dans Replit. Le build de production est entièrement statique et généré dans `dist/`.
+
+La commande `test:e2e:install` télécharge Chromium une seule fois dans un cache local ignoré par Git.
+
+## État
+
+- B1-00 : socle Vite, Phaser, TypeScript et outillage qualité.
+- Prochain ticket : B1-01 — GameState, SaveRepository et données factices.
+
+Les fichiers de référence synchronisés sous `sources/` sont en lecture seule.

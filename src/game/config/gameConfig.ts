@@ -1,0 +1,28 @@
+import Phaser from 'phaser';
+
+import { BootScene } from '../scenes/BootScene';
+import { GAME_PARENT_ID, GAME_VIEWPORT } from './gameViewport';
+
+export function createGameConfig(): Phaser.Types.Core.GameConfig {
+  return {
+    type: Phaser.AUTO,
+    parent: GAME_PARENT_ID,
+    width: GAME_VIEWPORT.width,
+    height: GAME_VIEWPORT.height,
+    backgroundColor: '#061426',
+    scene: [BootScene],
+    scale: {
+      mode: Phaser.Scale.FIT,
+      autoCenter: Phaser.Scale.CENTER_BOTH,
+      width: GAME_VIEWPORT.width,
+      height: GAME_VIEWPORT.height,
+    },
+    render: {
+      antialias: true,
+      pixelArt: false,
+    },
+    input: {
+      activePointers: 3,
+    },
+  };
+}
