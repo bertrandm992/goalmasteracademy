@@ -1,0 +1,8 @@
+{
+  "quizCoins": {
+    "easy": 2,
+    "medium": 5,
+    "hard": 15
+  },
+  "correctAnswerStreakForTicket": 5
+}

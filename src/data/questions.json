@@ -1,0 +1,52 @@
+[
+  {
+    "id": "math-cm2-001",
+    "subject": "mathématiques",
+    "schoolLevel": "CM2",
+    "difficulty": "easy",
+    "prompt": "Combien font 7 × 8 ?",
+    "choices": ["48", "54", "56", "64"],
+    "correctChoice": 2,
+    "explanation": "7 groupes de 8 donnent 56."
+  },
+  {
+    "id": "french-cm2-001",
+    "subject": "français",
+    "schoolLevel": "CM2",
+    "difficulty": "medium",
+    "prompt": "Quel mot est un verbe ?",
+    "choices": ["rapidement", "courir", "ballon", "bleu"],
+    "correctChoice": 1,
+    "explanation": "Courir exprime une action : c’est un verbe."
+  },
+  {
+    "id": "history-cm2-001",
+    "subject": "histoire-géographie",
+    "schoolLevel": "CM2",
+    "difficulty": "hard",
+    "prompt": "En quelle année débute la Révolution française ?",
+    "choices": ["1492", "1789", "1815", "1914"],
+    "correctChoice": 1,
+    "explanation": "La Révolution française commence en 1789."
+  },
+  {
+    "id": "science-cm2-001",
+    "subject": "sciences",
+    "schoolLevel": "CM2",
+    "difficulty": "easy",
+    "prompt": "Quel organe permet principalement de respirer ?",
+    "choices": ["Le cœur", "Les poumons", "L’estomac", "Le cerveau"],
+    "correctChoice": 1,
+    "explanation": "Les poumons permettent les échanges entre l’air et le sang."
+  },
+  {
+    "id": "english-cm2-001",
+    "subject": "anglais",
+    "schoolLevel": "CM2",
+    "difficulty": "medium",
+    "prompt": "Que signifie « goalkeeper » ?",
+    "choices": ["Arbitre", "Défenseur", "Gardien", "Entraîneur"],
+    "correctChoice": 2,
+    "explanation": "Goalkeeper signifie gardien de but."
+  }
+]

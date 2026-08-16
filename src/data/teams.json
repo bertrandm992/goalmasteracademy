@@ -1,0 +1,46 @@
+[
+  {
+    "id": "goal-master-academy",
+    "name": "Goal Master Academy",
+    "isPlayerTeam": true,
+    "divisionName": "Division 2",
+    "featuredPlayerId": "gma-10",
+    "formationId": "4-3-3",
+    "startingPlayerIds": [
+      "gma-01",
+      "gma-02",
+      "gma-03",
+      "gma-04",
+      "gma-05",
+      "gma-06",
+      "gma-07",
+      "gma-08",
+      "gma-09",
+      "gma-10",
+      "gma-11"
+    ],
+    "substitutePlayerIds": ["gma-12", "gma-13", "gma-14", "gma-15", "gma-16"]
+  },
+  {
+    "id": "rivaux-fc",
+    "name": "Rivaux FC",
+    "isPlayerTeam": false,
+    "divisionName": "Division 2",
+    "featuredPlayerId": "rfc-09",
+    "formationId": "4-4-2",
+    "startingPlayerIds": [
+      "rfc-01",
+      "rfc-02",
+      "rfc-03",
+      "rfc-04",
+      "rfc-05",
+      "rfc-06",
+      "rfc-07",
+      "rfc-08",
+      "rfc-09",
+      "rfc-10",
+      "rfc-11"
+    ],
+    "substitutePlayerIds": []
+  }
+]
