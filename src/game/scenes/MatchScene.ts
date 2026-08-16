@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 
+import matchConfig from '../../data/matchConfig.json';
 import playersData from '../../data/players.json';
 import { UI_COLORS, UI_FONT } from '../../ui/theme';
 import type { MoveVector } from '../input/InputActionMap';
@@ -12,6 +13,7 @@ import {
   markCurrentScene,
   markMatchAi,
   markMatchControl,
+  markMatchHud,
   markMatchScore,
   markMatchWorld,
 } from './sceneMarker';
@@ -44,6 +46,10 @@ export class MatchScene extends Phaser.Scene {
   private lastDirection: MoveVector = { x: 1, y: 0 };
   private scoreText?: Phaser.GameObjects.Text;
   private clockText?: Phaser.GameObjects.Text;
+  private homeScorersText?: Phaser.GameObjects.Text;
+  private awayScorersText?: Phaser.GameObjects.Text;
+  private fatigueText?: Phaser.GameObjects.Text;
+  private fatigueBar?: Phaser.GameObjects.Graphics;
 
   public constructor() {
     super('Match');
@@ -58,6 +64,7 @@ export class MatchScene extends Phaser.Scene {
     markMatchWorld(state.players.length, true, true);
     this.drawBackground();
     this.createScoreboard();
+    this.createMatchHud();
     this.drawPitch();
     this.drawPlayers();
     this.createControls();
@@ -92,6 +99,12 @@ export class MatchScene extends Phaser.Scene {
     }
 
     this.controller.update(this.engine, selectedId, move, sprint, delta);
+    if (move.x !== 0 || move.y !== 0) {
+      const fatigueRate =
+        matchConfig.movementFatiguePerSecond +
+        (sprint ? matchConfig.sprintFatiguePerSecond : 0);
+      this.engine.consumeFatigue(selectedId, fatigueRate * (delta / 1_000));
+    }
     this.engine.tryClaimBall(selectedId);
     this.teamController.update(this.engine, selectedId, delta);
     this.engine.update(delta);
@@ -99,6 +112,7 @@ export class MatchScene extends Phaser.Scene {
     this.ballSprite.setPosition(ball.x, ball.y);
     this.refreshPlayerPositions();
     this.refreshScoreboard();
+    this.refreshMatchHud();
 
     if (move.x !== 0 || move.y !== 0) {
       const player = this.engine
@@ -191,6 +205,40 @@ export class MatchScene extends Phaser.Scene {
       })
       .setOrigin(0.5)
       .setDepth(11);
+  }
+
+  private createMatchHud(): void {
+    this.homeScorersText = this.add
+      .text(480, 80, '', {
+        color: '#f8c43a',
+        fontFamily: UI_FONT,
+        fontSize: '12px',
+        fontStyle: 'bold',
+      })
+      .setDepth(11);
+    this.awayScorersText = this.add
+      .text(800, 80, '', {
+        align: 'right',
+        color: '#7bbdff',
+        fontFamily: UI_FONT,
+        fontSize: '12px',
+        fontStyle: 'bold',
+      })
+      .setOrigin(1, 0)
+      .setDepth(11);
+    this.add
+      .rectangle(1060, 686, 360, 46, UI_COLORS.panel, 0.96)
+      .setStrokeStyle(2, UI_COLORS.panelLight, 1)
+      .setDepth(10);
+    this.fatigueText = this.add
+      .text(895, 676, '', {
+        color: '#ffffff',
+        fontFamily: UI_FONT,
+        fontSize: '13px',
+        fontStyle: 'bold',
+      })
+      .setDepth(11);
+    this.fatigueBar = this.add.graphics().setDepth(11);
   }
 
   private drawPlayers(): void {
@@ -425,6 +473,51 @@ export class MatchScene extends Phaser.Scene {
       state.score.away,
       totalSeconds,
       state.status,
+    );
+  }
+
+  private refreshMatchHud(): void {
+    const state = this.engine?.getState();
+    const selectedId = this.selection?.getSelectedPlayerId();
+    if (!state || !selectedId) return;
+    const selected = state.players.find(({ id }) => id === selectedId);
+    const selectedPlayer = playersData.find(({ id }) => id === selectedId);
+    if (!selected) return;
+
+    const scorerLabels = state.goalEvents.map((event) => {
+      const player = playersData.find(({ id }) => id === event.playerId);
+      return {
+        team: event.team,
+        label: `${player?.name ?? 'But'} ${event.elapsedSeconds}’`,
+      };
+    });
+    this.homeScorersText?.setText(
+      scorerLabels
+        .filter(({ team }) => team === 'home')
+        .map(({ label }) => label)
+        .join('  ·  '),
+    );
+    this.awayScorersText?.setText(
+      scorerLabels
+        .filter(({ team }) => team === 'away')
+        .map(({ label }) => label)
+        .join('  ·  '),
+    );
+    this.fatigueText?.setText(
+      `${selectedPlayer?.name ?? selectedId}  FATIGUE ${Math.round(selected.fatigue)}%`,
+    );
+    this.fatigueBar?.clear();
+    this.fatigueBar?.fillStyle(0x24374b, 1);
+    this.fatigueBar?.fillRoundedRect(895, 696, 320, 7, 4);
+    this.fatigueBar?.fillStyle(
+      selected.fatigue < 25 ? 0xe44c3a : UI_COLORS.gold,
+      1,
+    );
+    this.fatigueBar?.fillRoundedRect(895, 696, 3.2 * selected.fatigue, 7, 4);
+    markMatchHud(
+      selectedId,
+      Math.round(selected.fatigue),
+      state.goalEvents.length,
     );
   }
 }

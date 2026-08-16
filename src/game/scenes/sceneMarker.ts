@@ -78,6 +78,16 @@ export function markMatchAi(
   setMarker('data-match-goalkeeper-automatic', String(goalkeeperAutomatic));
 }
 
+export function markMatchHud(
+  playerId: string,
+  fatigue: number,
+  scorerCount: number,
+): void {
+  setMarker('data-match-fatigue-player', playerId);
+  setMarker('data-match-fatigue', String(fatigue));
+  setMarker('data-match-scorer-count', String(scorerCount));
+}
+
 function setMarker(attribute: string, value: string | null): void {
   const gameRoot = document.getElementById(GAME_PARENT_ID);
 

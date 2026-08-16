@@ -8,5 +8,7 @@
   "goalHalfHeight": 92,
   "aiPlayerSpeed": 82,
   "goalkeeperSpeed": 105,
-  "aiPressureDistance": 260
+  "aiPressureDistance": 260,
+  "sprintFatiguePerSecond": 7,
+  "movementFatiguePerSecond": 1.2
 }

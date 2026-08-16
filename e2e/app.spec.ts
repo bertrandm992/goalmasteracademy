@@ -158,6 +158,8 @@ test('opens the pre-match presentation and launches the match', async ({
   const clock = Number(await gameRoot.getAttribute('data-match-clock'));
   expect(clock).toBeGreaterThan(0);
   expect(clock).toBeLessThanOrEqual(90);
+  await expect(gameRoot).toHaveAttribute('data-match-fatigue', '100');
+  await expect(gameRoot).toHaveAttribute('data-match-scorer-count', '0');
 });
 
 test('moves the selected player, sprints and changes selection', async ({

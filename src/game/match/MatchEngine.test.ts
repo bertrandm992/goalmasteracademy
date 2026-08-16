@@ -27,6 +27,7 @@ describe('MatchEngine', () => {
     });
     expect(state.score).toEqual({ home: 0, away: 0 });
     expect(state.status).toBe('playing');
+    expect(state.goalEvents).toEqual([]);
   });
 
   it('lets a nearby player recover and carry the ball', () => {
@@ -88,6 +89,11 @@ describe('MatchEngine', () => {
     engine.update(100);
 
     expect(state.score.home).toBe(1);
+    expect(state.goalEvents).toHaveLength(1);
+    expect(state.goalEvents[0]).toMatchObject({
+      team: 'home',
+      playerId: player.id,
+    });
   });
 
   it('finishes when the configurable match clock reaches zero', () => {
@@ -95,5 +101,14 @@ describe('MatchEngine', () => {
     engine.update(engine.getState().remainingMs);
     expect(engine.getState().remainingMs).toBe(0);
     expect(engine.getState().status).toBe('finished');
+  });
+
+  it('decreases fatigue without going below zero', () => {
+    const engine = new MatchEngine(createInitialGameState());
+    const player = engine.getState().players[0]!;
+    engine.consumeFatigue(player.id, 7.5);
+    expect(player.fatigue).toBe(92.5);
+    engine.consumeFatigue(player.id, 200);
+    expect(player.fatigue).toBe(0);
   });
 });

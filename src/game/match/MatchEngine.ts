@@ -14,6 +14,7 @@ export interface MatchPlayerEntity {
   y: number;
   anchorX: number;
   anchorY: number;
+  fatigue: number;
 }
 
 export interface MatchBallState {
@@ -31,12 +32,19 @@ export interface MatchScoreState {
 
 export type MatchStatus = 'playing' | 'finished';
 
+export interface MatchGoalEvent {
+  team: MatchTeamSide;
+  playerId: string | null;
+  elapsedSeconds: number;
+}
+
 export interface MatchSimulationState {
   players: MatchPlayerEntity[];
   ball: MatchBallState;
   score: MatchScoreState;
   remainingMs: number;
   status: MatchStatus;
+  goalEvents: MatchGoalEvent[];
 }
 
 export const MATCH_FIELD = Object.freeze({
@@ -51,6 +59,7 @@ export const BALL_RECOVERY_DISTANCE = 115;
 export class MatchEngine {
   private state: MatchSimulationState;
   private ballRecoveryCooldownMs = 0;
+  private lastTouchPlayerId: string | null = null;
 
   public constructor(gameState: GameState) {
     this.state = createMatchSimulation(gameState);
@@ -80,6 +89,7 @@ export class MatchEngine {
     this.state.ball.y = player.y;
     this.state.ball.velocityX = 0;
     this.state.ball.velocityY = 0;
+    this.lastTouchPlayerId = player.id;
     return true;
   }
 
@@ -164,6 +174,12 @@ export class MatchEngine {
     }
   }
 
+  public consumeFatigue(playerId: string, amount: number): void {
+    const player = this.state.players.find(({ id }) => id === playerId);
+    if (!player) return;
+    player.fatigue = Math.max(0, player.fatigue - Math.max(0, amount));
+  }
+
   private kickBall(
     playerId: string,
     directionX: number,
@@ -175,6 +191,7 @@ export class MatchEngine {
     this.state.ball.ownerId = null;
     this.state.ball.velocityX = (directionX / length) * speed;
     this.state.ball.velocityY = (directionY / length) * speed;
+    this.lastTouchPlayerId = playerId;
     this.ballRecoveryCooldownMs = 320;
     return true;
   }
@@ -190,11 +207,13 @@ export class MatchEngine {
 
     if (ball.x > right && insideGoal) {
       this.state.score.home += 1;
+      this.recordGoal('home');
       this.resetBall();
       return;
     }
     if (ball.x < left && insideGoal) {
       this.state.score.away += 1;
+      this.recordGoal('away');
       this.resetBall();
       return;
     }
@@ -218,6 +237,17 @@ export class MatchEngine {
       velocityX: 0,
       velocityY: 0,
     };
+  }
+
+  private recordGoal(team: MatchTeamSide): void {
+    this.state.goalEvents.push({
+      team,
+      playerId: this.lastTouchPlayerId,
+      elapsedSeconds: Math.round(
+        matchConfig.matchDurationSeconds - this.state.remainingMs / 1_000,
+      ),
+    });
+    this.lastTouchPlayerId = null;
   }
 }
 
@@ -251,6 +281,7 @@ export function createMatchSimulation(
     score: { home: 0, away: 0 },
     remainingMs: matchConfig.matchDurationSeconds * 1_000,
     status: 'playing',
+    goalEvents: [],
   };
 }
 
@@ -281,6 +312,7 @@ function createTeamEntities(
       y,
       anchorX: x,
       anchorY: y,
+      fatigue: 100,
     };
   });
 }
