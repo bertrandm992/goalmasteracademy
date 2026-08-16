@@ -126,3 +126,23 @@ test('changes formation and persists a substitute swap', async ({ page }) => {
   expect(reloadedTeam.formationId).toBe('4-4-2');
   expect(reloadedTeam.startingPlayerIds[0]).toBe('gma-12');
 });
+
+test('opens the pre-match presentation and launches the match', async ({
+  page,
+}) => {
+  const gameRoot = page.locator('#game-root');
+  await page.goto('/');
+  await clickCanvasPoint(page, 1125, 625);
+  await clickCanvasPoint(page, 170, 210);
+
+  await expect(gameRoot).toHaveAttribute('data-scene', 'PreMatch');
+  await expect(gameRoot).toHaveAttribute('data-prematch-weather', 'Pluie');
+  await expect(gameRoot).toHaveAttribute(
+    'data-prematch-stadium',
+    'Stade Marcel-Dupont',
+  );
+  await expect(gameRoot).toHaveAttribute('data-prematch-opponent', 'Rivaux FC');
+
+  await clickCanvasPoint(page, 640, 248);
+  await expect(gameRoot).toHaveAttribute('data-scene', 'Match');
+});

@@ -47,14 +47,26 @@ export class SquadScene extends Phaser.Scene {
     this.drawSubstitutes(state.team.substitutePlayerIds);
 
     createTextButton(this, {
+      x: 1065,
+      y: 600,
+      width: 370,
+      height: 56,
+      label: 'AVANT-MATCH  →',
+      fillColor: 0x3b9d21,
+      hoverColor: 0x51b82f,
+      fontSize: 20,
+      onPress: () => this.scene.start('PreMatch'),
+    });
+
+    createTextButton(this, {
       x: 1135,
-      y: 660,
+      y: 672,
       width: 230,
-      height: 58,
+      height: 46,
       label: '←  RETOUR MENU',
       fillColor: UI_COLORS.panel,
       hoverColor: UI_COLORS.panelLight,
-      fontSize: 19,
+      fontSize: 17,
       onPress: () => this.scene.start('Menu'),
     });
   }

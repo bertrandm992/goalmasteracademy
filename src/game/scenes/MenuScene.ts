@@ -188,8 +188,12 @@ export class MenuScene extends Phaser.Scene {
       return;
     }
 
-    const destinationLabel =
-      destinationId === 'match' ? 'MATCH' : destinationId.toUpperCase();
+    if (destinationId === 'match') {
+      this.scene.start('PreMatch');
+      return;
+    }
+
+    const destinationLabel = destinationId.toUpperCase();
     this.noticeText?.setText(
       `${destinationLabel} sélectionné · écran livré avec ${buildTicket ?? 'un prochain ticket'}`,
     );

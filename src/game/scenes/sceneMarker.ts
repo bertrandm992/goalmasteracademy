@@ -27,6 +27,16 @@ export function markSquadSwap(swap: string): void {
   setMarker('data-squad-swap', swap);
 }
 
+export function markPreMatchContext(
+  weather: string,
+  stadium: string,
+  opponent: string,
+): void {
+  setMarker('data-prematch-weather', weather);
+  setMarker('data-prematch-stadium', stadium);
+  setMarker('data-prematch-opponent', opponent);
+}
+
 function setMarker(attribute: string, value: string | null): void {
   const gameRoot = document.getElementById(GAME_PARENT_ID);
 
