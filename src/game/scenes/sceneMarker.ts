@@ -37,6 +37,16 @@ export function markPreMatchContext(
   setMarker('data-prematch-opponent', opponent);
 }
 
+export function markMatchWorld(
+  playerCount: number,
+  ballValid: boolean,
+  cameraFollowing: boolean,
+): void {
+  setMarker('data-match-player-count', String(playerCount));
+  setMarker('data-match-ball-valid', String(ballValid));
+  setMarker('data-match-camera-following', String(cameraFollowing));
+}
+
 function setMarker(attribute: string, value: string | null): void {
   const gameRoot = document.getElementById(GAME_PARENT_ID);
 

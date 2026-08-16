@@ -145,4 +145,7 @@ test('opens the pre-match presentation and launches the match', async ({
 
   await clickCanvasPoint(page, 640, 248);
   await expect(gameRoot).toHaveAttribute('data-scene', 'Match');
+  await expect(gameRoot).toHaveAttribute('data-match-player-count', '22');
+  await expect(gameRoot).toHaveAttribute('data-match-ball-valid', 'true');
+  await expect(gameRoot).toHaveAttribute('data-match-camera-following', 'true');
 });

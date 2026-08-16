@@ -30,6 +30,7 @@ La commande `test:e2e:install` télécharge Chromium une seule fois dans un cach
 - B1-02 : Accueil et Menu huit destinations selon la maquette UX/UI.
 - B1-03 : Mon équipe avec titulaires, remplaçants, échanges, trois formations et notes de secteurs.
 - B1-04 : Avant-match avec contexte, composition et lancement du match.
-- Prochain ticket : B1-05 — Terrain, 22 joueurs, ballon et caméra.
+- B1-05 : Terrain de match avec 22 joueurs, ballon récupérable et caméra de suivi.
+- Prochain ticket : B1-06 — Contrôle joueur, sélection et sprint.
 
 Les fichiers de référence synchronisés sous `sources/` sont en lecture seule.

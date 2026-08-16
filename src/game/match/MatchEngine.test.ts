@@ -1,0 +1,56 @@
+import { describe, expect, it } from 'vitest';
+
+import { createInitialGameState } from '../../domain/services/createInitialGameState';
+import {
+  BALL_RECOVERY_DISTANCE,
+  MatchEngine,
+  MATCH_FIELD,
+} from './MatchEngine';
+
+describe('MatchEngine', () => {
+  it('creates two complete teams and a valid free ball', () => {
+    const state = new MatchEngine(createInitialGameState()).getState();
+
+    expect(state.players).toHaveLength(22);
+    expect(state.players.filter(({ team }) => team === 'home')).toHaveLength(
+      11,
+    );
+    expect(state.players.filter(({ team }) => team === 'away')).toHaveLength(
+      11,
+    );
+    expect(state.ball).toEqual({
+      x: MATCH_FIELD.x + MATCH_FIELD.width / 2,
+      y: MATCH_FIELD.y + MATCH_FIELD.height / 2,
+      ownerId: null,
+    });
+  });
+
+  it('lets a nearby player recover and carry the ball', () => {
+    const engine = new MatchEngine(createInitialGameState());
+    const state = engine.getState();
+    const nearest = [...state.players].sort(
+      (left, right) =>
+        Math.hypot(left.x - state.ball.x, left.y - state.ball.y) -
+        Math.hypot(right.x - state.ball.x, right.y - state.ball.y),
+    )[0];
+
+    expect(nearest).toBeDefined();
+    expect(engine.tryClaimBall(nearest!.id, BALL_RECOVERY_DISTANCE * 2)).toBe(
+      true,
+    );
+    expect(state.ball.ownerId).toBe(nearest!.id);
+    expect(state.ball.x).toBe(nearest!.x);
+    expect(state.ball.y).toBe(nearest!.y);
+  });
+
+  it('keeps a finite and complete state during a smoke run', () => {
+    const engine = new MatchEngine(createInitialGameState());
+
+    for (let index = 0; index < 1_000; index += 1) {
+      const state = engine.getState();
+      expect(Number.isFinite(state.ball.x)).toBe(true);
+      expect(Number.isFinite(state.ball.y)).toBe(true);
+      expect(state.players).toHaveLength(22);
+    }
+  });
+});
