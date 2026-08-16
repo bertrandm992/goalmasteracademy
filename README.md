@@ -35,6 +35,7 @@ La commande `test:e2e:install` télécharge Chromium une seule fois dans un cach
 - B1-07 : Passe, tir, buts, score et chrono de match court.
 - B1-08 : IA minimale de formation, soutien et pression avec gardiens automatiques.
 - B1-09 : HUD avec score, chrono, buteurs et fatigue du joueur sélectionné.
-- Prochain ticket : B1-10 — Résultats et transition vers le quiz.
+- B1-10 : Résultat avec score géant, buteurs et transition vers le quiz.
+- Prochain ticket : B1-11 — Quiz de 10 QCM, feedback et streak.
 
 Les fichiers de référence synchronisés sous `sources/` sont en lecture seule.

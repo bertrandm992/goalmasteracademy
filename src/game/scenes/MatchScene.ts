@@ -50,12 +50,17 @@ export class MatchScene extends Phaser.Scene {
   private awayScorersText?: Phaser.GameObjects.Text;
   private fatigueText?: Phaser.GameObjects.Text;
   private fatigueBar?: Phaser.GameObjects.Graphics;
+  private resultsStarted = false;
+  private readonly finishMatchHandler = (): void => {
+    this.engine?.finishMatch();
+  };
 
   public constructor() {
     super('Match');
   }
 
   public create(): void {
+    this.resultsStarted = false;
     this.engine = new MatchEngine(getGameState(this));
     const state = this.engine.getState();
     this.selection = new PlayerSelection(state);
@@ -77,6 +82,13 @@ export class MatchScene extends Phaser.Scene {
     this.cameras.main.setBounds(0, 0, 1280, 720);
     this.refreshSelection();
     markMatchAi(true, true);
+    window.addEventListener('gma:test-finish-match', this.finishMatchHandler);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () =>
+      window.removeEventListener(
+        'gma:test-finish-match',
+        this.finishMatchHandler,
+      ),
+    );
   }
 
   public update(_time: number, delta: number): void {
@@ -113,6 +125,16 @@ export class MatchScene extends Phaser.Scene {
     this.refreshPlayerPositions();
     this.refreshScoreboard();
     this.refreshMatchHud();
+
+    const state = this.engine.getState();
+    if (state.status === 'finished' && !this.resultsStarted) {
+      this.resultsStarted = true;
+      this.scene.start('Results', {
+        score: { ...state.score },
+        goalEvents: [...state.goalEvents],
+      });
+      return;
+    }
 
     if (move.x !== 0 || move.y !== 0) {
       const player = this.engine

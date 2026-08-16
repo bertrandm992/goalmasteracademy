@@ -153,6 +153,11 @@ export class MatchEngine {
     this.resolveBallBounds();
   }
 
+  public finishMatch(): void {
+    this.state.remainingMs = 0;
+    this.state.status = 'finished';
+  }
+
   public movePlayer(playerId: string, deltaX: number, deltaY: number): void {
     const player = this.state.players.find(({ id }) => id === playerId);
     if (!player) return;

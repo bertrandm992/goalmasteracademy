@@ -191,3 +191,21 @@ test('moves the selected player, sprints and changes selection', async ({
     initialPlayer ?? '',
   );
 });
+
+test('shows final results and continues to the quiz', async ({ page }) => {
+  const gameRoot = page.locator('#game-root');
+  await page.goto('/');
+  await clickCanvasPoint(page, 1125, 625);
+  await clickCanvasPoint(page, 170, 210);
+  await clickCanvasPoint(page, 640, 248);
+  await expect(gameRoot).toHaveAttribute('data-scene', 'Match');
+
+  await page.evaluate(() =>
+    window.dispatchEvent(new Event('gma:test-finish-match')),
+  );
+  await expect(gameRoot).toHaveAttribute('data-scene', 'Results');
+  await expect(gameRoot).toHaveAttribute('data-results-score', '0-0');
+
+  await clickCanvasPoint(page, 640, 610);
+  await expect(gameRoot).toHaveAttribute('data-scene', 'Quiz');
+});

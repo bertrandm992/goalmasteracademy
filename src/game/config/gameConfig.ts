@@ -5,6 +5,8 @@ import { HomeScene } from '../scenes/HomeScene';
 import { MenuScene } from '../scenes/MenuScene';
 import { MatchScene } from '../scenes/MatchScene';
 import { PreMatchScene } from '../scenes/PreMatchScene';
+import { QuizScene } from '../scenes/QuizScene';
+import { ResultsScene } from '../scenes/ResultsScene';
 import { SquadScene } from '../scenes/SquadScene';
 import { GAME_PARENT_ID, GAME_VIEWPORT } from './gameViewport';
 
@@ -22,6 +24,8 @@ export function createGameConfig(): Phaser.Types.Core.GameConfig {
       SquadScene,
       PreMatchScene,
       MatchScene,
+      ResultsScene,
+      QuizScene,
     ],
     scale: {
       mode: Phaser.Scale.FIT,

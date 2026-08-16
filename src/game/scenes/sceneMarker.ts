@@ -88,6 +88,15 @@ export function markMatchHud(
   setMarker('data-match-scorer-count', String(scorerCount));
 }
 
+export function markResults(
+  home: number,
+  away: number,
+  scorerCount: number,
+): void {
+  setMarker('data-results-score', `${home}-${away}`);
+  setMarker('data-results-scorer-count', String(scorerCount));
+}
+
 function setMarker(attribute: string, value: string | null): void {
   const gameRoot = document.getElementById(GAME_PARENT_ID);
 
