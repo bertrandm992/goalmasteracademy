@@ -2,6 +2,7 @@
 
 ## Non publié
 
+- B1-07 : ajout des passes, tirs, buts, du score et d’un chrono de match court configurable.
 - B1-06 : ajout du contrôle clavier/tactile, de la sélection d’un joueur et du sprint configurable.
 - B1-05 : ajout du terrain de match, de 22 entités joueurs, d’un ballon récupérable et d’une caméra qui le suit.
 - B1-04 : ajout de l’avant-match avec météo, stade, adversaire, composition et lancement vers la scène Match.

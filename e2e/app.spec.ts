@@ -148,6 +148,11 @@ test('opens the pre-match presentation and launches the match', async ({
   await expect(gameRoot).toHaveAttribute('data-match-player-count', '22');
   await expect(gameRoot).toHaveAttribute('data-match-ball-valid', 'true');
   await expect(gameRoot).toHaveAttribute('data-match-camera-following', 'true');
+  await expect(gameRoot).toHaveAttribute('data-match-score', '0-0');
+  await expect(gameRoot).toHaveAttribute('data-match-status', 'playing');
+  const clock = Number(await gameRoot.getAttribute('data-match-clock'));
+  expect(clock).toBeGreaterThan(0);
+  expect(clock).toBeLessThanOrEqual(90);
 });
 
 test('moves the selected player, sprints and changes selection', async ({

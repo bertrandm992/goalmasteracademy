@@ -59,6 +59,17 @@ export function markMatchControl(
   setMarker('data-match-sprinting', String(sprinting));
 }
 
+export function markMatchScore(
+  home: number,
+  away: number,
+  remainingSeconds: number,
+  status: string,
+): void {
+  setMarker('data-match-score', `${home}-${away}`);
+  setMarker('data-match-clock', String(remainingSeconds));
+  setMarker('data-match-status', status);
+}
+
 function setMarker(attribute: string, value: string | null): void {
   const gameRoot = document.getElementById(GAME_PARENT_ID);
 

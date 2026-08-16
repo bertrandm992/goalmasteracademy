@@ -1,4 +1,5 @@
 import formationsData from '../../data/formations.json';
+import matchConfig from '../../data/matchConfig.json';
 import teamsData from '../../data/teams.json';
 import type { Formation } from '../../domain/models/Formation';
 import type { GameState } from '../../domain/models/GameState';
@@ -17,11 +18,23 @@ export interface MatchBallState {
   x: number;
   y: number;
   ownerId: string | null;
+  velocityX: number;
+  velocityY: number;
 }
+
+export interface MatchScoreState {
+  home: number;
+  away: number;
+}
+
+export type MatchStatus = 'playing' | 'finished';
 
 export interface MatchSimulationState {
   players: MatchPlayerEntity[];
   ball: MatchBallState;
+  score: MatchScoreState;
+  remainingMs: number;
+  status: MatchStatus;
 }
 
 export const MATCH_FIELD = Object.freeze({
@@ -35,6 +48,7 @@ export const BALL_RECOVERY_DISTANCE = 115;
 
 export class MatchEngine {
   private state: MatchSimulationState;
+  private ballRecoveryCooldownMs = 0;
 
   public constructor(gameState: GameState) {
     this.state = createMatchSimulation(gameState);
@@ -48,6 +62,7 @@ export class MatchEngine {
     playerId: string,
     maximumDistance = BALL_RECOVERY_DISTANCE,
   ): boolean {
+    if (this.ballRecoveryCooldownMs > 0) return false;
     const player = this.state.players.find(({ id }) => id === playerId);
 
     if (!player) return false;
@@ -61,11 +76,69 @@ export class MatchEngine {
     this.state.ball.ownerId = player.id;
     this.state.ball.x = player.x;
     this.state.ball.y = player.y;
+    this.state.ball.velocityX = 0;
+    this.state.ball.velocityY = 0;
     return true;
   }
 
   public releaseBall(x: number, y: number): void {
-    this.state = { ...this.state, ball: { x, y, ownerId: null } };
+    this.ballRecoveryCooldownMs = 0;
+    this.state.ball = {
+      x,
+      y,
+      ownerId: null,
+      velocityX: 0,
+      velocityY: 0,
+    };
+  }
+
+  public pass(
+    playerId: string,
+    directionX: number,
+    directionY: number,
+  ): boolean {
+    return this.kickBall(
+      playerId,
+      directionX,
+      directionY,
+      matchConfig.passSpeed,
+    );
+  }
+
+  public shoot(
+    playerId: string,
+    directionX: number,
+    directionY: number,
+  ): boolean {
+    return this.kickBall(
+      playerId,
+      directionX,
+      directionY,
+      matchConfig.shotSpeed,
+    );
+  }
+
+  public update(deltaMs: number): void {
+    if (this.state.status === 'finished') return;
+
+    this.ballRecoveryCooldownMs = Math.max(
+      0,
+      this.ballRecoveryCooldownMs - deltaMs,
+    );
+
+    this.state.remainingMs = Math.max(0, this.state.remainingMs - deltaMs);
+    if (this.state.remainingMs === 0) this.state.status = 'finished';
+
+    const ball = this.state.ball;
+    if (ball.ownerId !== null) return;
+
+    const seconds = deltaMs / 1_000;
+    ball.x += ball.velocityX * seconds;
+    ball.y += ball.velocityY * seconds;
+    const friction = Math.pow(matchConfig.ballFrictionPerSecond, seconds);
+    ball.velocityX *= friction;
+    ball.velocityY *= friction;
+    this.resolveBallBounds();
   }
 
   public movePlayer(playerId: string, deltaX: number, deltaY: number): void {
@@ -87,6 +160,62 @@ export class MatchEngine {
       this.state.ball.x = player.x;
       this.state.ball.y = player.y;
     }
+  }
+
+  private kickBall(
+    playerId: string,
+    directionX: number,
+    directionY: number,
+    speed: number,
+  ): boolean {
+    if (this.state.ball.ownerId !== playerId) return false;
+    const length = Math.hypot(directionX, directionY) || 1;
+    this.state.ball.ownerId = null;
+    this.state.ball.velocityX = (directionX / length) * speed;
+    this.state.ball.velocityY = (directionY / length) * speed;
+    this.ballRecoveryCooldownMs = 320;
+    return true;
+  }
+
+  private resolveBallBounds(): void {
+    const ball = this.state.ball;
+    const left = MATCH_FIELD.x;
+    const right = MATCH_FIELD.x + MATCH_FIELD.width;
+    const top = MATCH_FIELD.y;
+    const bottom = MATCH_FIELD.y + MATCH_FIELD.height;
+    const centerY = MATCH_FIELD.y + MATCH_FIELD.height / 2;
+    const insideGoal = Math.abs(ball.y - centerY) <= matchConfig.goalHalfHeight;
+
+    if (ball.x > right && insideGoal) {
+      this.state.score.home += 1;
+      this.resetBall();
+      return;
+    }
+    if (ball.x < left && insideGoal) {
+      this.state.score.away += 1;
+      this.resetBall();
+      return;
+    }
+
+    if (ball.x < left || ball.x > right) {
+      ball.x = Math.min(right, Math.max(left, ball.x));
+      ball.velocityX *= -0.45;
+    }
+    if (ball.y < top || ball.y > bottom) {
+      ball.y = Math.min(bottom, Math.max(top, ball.y));
+      ball.velocityY *= -0.45;
+    }
+  }
+
+  private resetBall(): void {
+    this.ballRecoveryCooldownMs = 350;
+    this.state.ball = {
+      x: MATCH_FIELD.x + MATCH_FIELD.width / 2,
+      y: MATCH_FIELD.y + MATCH_FIELD.height / 2,
+      ownerId: null,
+      velocityX: 0,
+      velocityY: 0,
+    };
   }
 }
 
@@ -114,7 +243,12 @@ export function createMatchSimulation(
       x: MATCH_FIELD.x + MATCH_FIELD.width / 2,
       y: MATCH_FIELD.y + MATCH_FIELD.height / 2,
       ownerId: null,
+      velocityX: 0,
+      velocityY: 0,
     },
+    score: { home: 0, away: 0 },
+    remainingMs: matchConfig.matchDurationSeconds * 1_000,
+    status: 'playing',
   };
 }
 

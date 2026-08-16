@@ -6,6 +6,9 @@ export interface MoveVector {
 export interface InputActionState {
   move: MoveVector;
   sprint: boolean;
+  pass: boolean;
+  shoot: boolean;
+  changePlayer: boolean;
 }
 
 export interface InputActionMap {

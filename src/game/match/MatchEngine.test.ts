@@ -22,7 +22,11 @@ describe('MatchEngine', () => {
       x: MATCH_FIELD.x + MATCH_FIELD.width / 2,
       y: MATCH_FIELD.y + MATCH_FIELD.height / 2,
       ownerId: null,
+      velocityX: 0,
+      velocityY: 0,
     });
+    expect(state.score).toEqual({ home: 0, away: 0 });
+    expect(state.status).toBe('playing');
   });
 
   it('lets a nearby player recover and carry the ball', () => {
@@ -62,5 +66,34 @@ describe('MatchEngine', () => {
 
     expect(player.x).toBe(MATCH_FIELD.x + 20);
     expect(player.y).toBe(MATCH_FIELD.y + MATCH_FIELD.height - 20);
+  });
+
+  it('passes, shoots and increments the score when the ball enters a goal', () => {
+    const engine = new MatchEngine(createInitialGameState());
+    const state = engine.getState();
+    const player = state.players.find(({ team }) => team === 'home')!;
+    engine.releaseBall(player.x, player.y);
+    expect(engine.tryClaimBall(player.id)).toBe(true);
+    expect(engine.pass(player.id, 1, 0)).toBe(true);
+    expect(state.ball.velocityX).toBeGreaterThan(0);
+
+    engine.releaseBall(
+      MATCH_FIELD.x + MATCH_FIELD.width - 2,
+      MATCH_FIELD.y + MATCH_FIELD.height / 2,
+    );
+    expect(engine.tryClaimBall(player.id, 2_000)).toBe(true);
+    state.ball.x = MATCH_FIELD.x + MATCH_FIELD.width - 2;
+    state.ball.y = MATCH_FIELD.y + MATCH_FIELD.height / 2;
+    expect(engine.shoot(player.id, 1, 0)).toBe(true);
+    engine.update(100);
+
+    expect(state.score.home).toBe(1);
+  });
+
+  it('finishes when the configurable match clock reaches zero', () => {
+    const engine = new MatchEngine(createInitialGameState());
+    engine.update(engine.getState().remainingMs);
+    expect(engine.getState().remainingMs).toBe(0);
+    expect(engine.getState().status).toBe('finished');
   });
 });

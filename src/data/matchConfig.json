@@ -1,4 +1,9 @@
 {
   "playerSpeed": 150,
-  "sprintMultiplier": 1.55
+  "sprintMultiplier": 1.55,
+  "passSpeed": 430,
+  "shotSpeed": 680,
+  "ballFrictionPerSecond": 0.72,
+  "matchDurationSeconds": 90,
+  "goalHalfHeight": 92
 }
