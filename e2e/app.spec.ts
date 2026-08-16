@@ -150,6 +150,11 @@ test('opens the pre-match presentation and launches the match', async ({
   await expect(gameRoot).toHaveAttribute('data-match-camera-following', 'true');
   await expect(gameRoot).toHaveAttribute('data-match-score', '0-0');
   await expect(gameRoot).toHaveAttribute('data-match-status', 'playing');
+  await expect(gameRoot).toHaveAttribute('data-match-ai-active', 'true');
+  await expect(gameRoot).toHaveAttribute(
+    'data-match-goalkeeper-automatic',
+    'true',
+  );
   const clock = Number(await gameRoot.getAttribute('data-match-clock'));
   expect(clock).toBeGreaterThan(0);
   expect(clock).toBeLessThanOrEqual(90);

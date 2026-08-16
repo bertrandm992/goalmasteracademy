@@ -33,6 +33,7 @@ La commande `test:e2e:install` télécharge Chromium une seule fois dans un cach
 - B1-05 : Terrain de match avec 22 joueurs, ballon récupérable et caméra de suivi.
 - B1-06 : Contrôle clavier/tactile, sélection de joueur et sprint.
 - B1-07 : Passe, tir, buts, score et chrono de match court.
-- Prochain ticket : B1-08 — IA minimale et gardien.
+- B1-08 : IA minimale de formation, soutien et pression avec gardiens automatiques.
+- Prochain ticket : B1-09 — HUD, fatigue et buteurs.
 
 Les fichiers de référence synchronisés sous `sources/` sont en lecture seule.

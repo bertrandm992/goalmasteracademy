@@ -6,9 +6,11 @@ import type { MoveVector } from '../input/InputActionMap';
 import { MatchEngine, MATCH_FIELD } from '../match/MatchEngine';
 import { PlayerController } from '../match/PlayerController';
 import { PlayerSelection } from '../match/PlayerSelection';
+import { TeamController } from '../match/TeamController';
 import { getGameState } from '../state/gameRegistry';
 import {
   markCurrentScene,
+  markMatchAi,
   markMatchControl,
   markMatchScore,
   markMatchWorld,
@@ -30,6 +32,7 @@ export class MatchScene extends Phaser.Scene {
   private ballSprite?: Phaser.GameObjects.Arc;
   private selection?: PlayerSelection;
   private readonly controller = new PlayerController();
+  private readonly teamController = new TeamController();
   private readonly playerSprites = new Map<
     string,
     Phaser.GameObjects.Container
@@ -66,6 +69,7 @@ export class MatchScene extends Phaser.Scene {
     this.cameras.main.startFollow(this.ballSprite, true, 0.08, 0.08);
     this.cameras.main.setBounds(0, 0, 1280, 720);
     this.refreshSelection();
+    markMatchAi(true, true);
   }
 
   public update(_time: number, delta: number): void {
@@ -89,6 +93,7 @@ export class MatchScene extends Phaser.Scene {
 
     this.controller.update(this.engine, selectedId, move, sprint, delta);
     this.engine.tryClaimBall(selectedId);
+    this.teamController.update(this.engine, selectedId, delta);
     this.engine.update(delta);
     const { ball } = this.engine.getState();
     this.ballSprite.setPosition(ball.x, ball.y);

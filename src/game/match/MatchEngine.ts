@@ -12,6 +12,8 @@ export interface MatchPlayerEntity {
   role: string;
   x: number;
   y: number;
+  anchorX: number;
+  anchorY: number;
 }
 
 export interface MatchBallState {
@@ -265,15 +267,20 @@ function createTeamEntities(
     const depth = (100 - slot.y) / 100;
     const homeX = MATCH_FIELD.x + 70 + depth * (MATCH_FIELD.width * 0.42);
 
+    const x =
+      team === 'home'
+        ? homeX
+        : MATCH_FIELD.x + MATCH_FIELD.width - (homeX - MATCH_FIELD.x);
+    const y = MATCH_FIELD.y + 30 + (slot.x / 100) * (MATCH_FIELD.height - 60);
+
     return {
       id,
       team,
       role: slot.role,
-      x:
-        team === 'home'
-          ? homeX
-          : MATCH_FIELD.x + MATCH_FIELD.width - (homeX - MATCH_FIELD.x),
-      y: MATCH_FIELD.y + 30 + (slot.x / 100) * (MATCH_FIELD.height - 60),
+      x,
+      y,
+      anchorX: x,
+      anchorY: y,
     };
   });
 }

@@ -70,6 +70,14 @@ export function markMatchScore(
   setMarker('data-match-status', status);
 }
 
+export function markMatchAi(
+  active: boolean,
+  goalkeeperAutomatic: boolean,
+): void {
+  setMarker('data-match-ai-active', String(active));
+  setMarker('data-match-goalkeeper-automatic', String(goalkeeperAutomatic));
+}
+
 function setMarker(attribute: string, value: string | null): void {
   const gameRoot = document.getElementById(GAME_PARENT_ID);
 

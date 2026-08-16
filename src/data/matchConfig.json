@@ -5,5 +5,8 @@
   "shotSpeed": 680,
   "ballFrictionPerSecond": 0.72,
   "matchDurationSeconds": 90,
-  "goalHalfHeight": 92
+  "goalHalfHeight": 92,
+  "aiPlayerSpeed": 82,
+  "goalkeeperSpeed": 105,
+  "aiPressureDistance": 260
 }
