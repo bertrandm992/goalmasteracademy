@@ -1,6 +1,8 @@
 import Phaser from 'phaser';
 
 import { BootScene } from '../scenes/BootScene';
+import { HomeScene } from '../scenes/HomeScene';
+import { MenuScene } from '../scenes/MenuScene';
 import { GAME_PARENT_ID, GAME_VIEWPORT } from './gameViewport';
 
 export function createGameConfig(): Phaser.Types.Core.GameConfig {
@@ -10,7 +12,7 @@ export function createGameConfig(): Phaser.Types.Core.GameConfig {
     width: GAME_VIEWPORT.width,
     height: GAME_VIEWPORT.height,
     backgroundColor: '#061426',
-    scene: [BootScene],
+    scene: [BootScene, HomeScene, MenuScene],
     scale: {
       mode: Phaser.Scale.FIT,
       autoCenter: Phaser.Scale.CENTER_BOTH,
