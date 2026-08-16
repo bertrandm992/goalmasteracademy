@@ -36,6 +36,10 @@ La commande `test:e2e:install` télécharge Chromium une seule fois dans un cach
 - B1-08 : IA minimale de formation, soutien et pression avec gardiens automatiques.
 - B1-09 : HUD avec score, chrono, buteurs et fatigue du joueur sélectionné.
 - B1-10 : Résultat avec score géant, buteurs et transition vers le quiz.
-- Prochain ticket : B1-11 — Quiz de 10 QCM, feedback et streak.
+- B1-11 : Quiz de 10 QCM avec correction, explication et série de cinq réponses.
+- B1-12 : Récompenses et sauvegarde locale de la boucle complète.
+- B1-13 : passe de finition, parcours rejouable et recette enfant/tablette.
+
+Le Build 1 est techniquement terminé. La recette enfant se trouve dans [`docs/RECETTE_ENFANT_BUILD_1.md`](docs/RECETTE_ENFANT_BUILD_1.md).
 
 Les fichiers de référence synchronisés sous `sources/` sont en lecture seule.

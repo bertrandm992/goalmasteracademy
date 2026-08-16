@@ -67,7 +67,11 @@ export function createTextButton(
       Phaser.Geom.Rectangle.Contains,
     );
     container.on('pointerover', () => background.setFillStyle(hoverColor));
-    container.on('pointerout', () => background.setFillStyle(fillColor));
+    container.on('pointerout', () => {
+      background.setFillStyle(fillColor);
+      container.setScale(1);
+    });
+    container.on('pointerupoutside', () => container.setScale(1));
     container.on('pointerdown', () => container.setScale(0.97));
     container.on('pointerup', () => {
       container.setScale(1);

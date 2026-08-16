@@ -346,6 +346,7 @@ export class MatchScene extends Phaser.Scene {
     sprint.on('pointerdown', () => (this.virtualSprint = true));
     sprint.on('pointerup', () => (this.virtualSprint = false));
     sprint.on('pointerout', () => (this.virtualSprint = false));
+    sprint.on('pointerupoutside', () => (this.virtualSprint = false));
 
     const change = this.add
       .circle(995, 610, 48, UI_COLORS.blue, 0.96)

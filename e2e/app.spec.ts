@@ -293,4 +293,50 @@ test('saves rewards and closes the complete playable loop', async ({
   expect(reloadedInventory).toEqual({ coins: 568, trainingTickets: 2 });
 });
 
+test('follows the child journey through Équipe and can replay', async ({
+  page,
+}) => {
+  const pageErrors: string[] = [];
+  page.on('pageerror', (error) => pageErrors.push(error.message));
+  const gameRoot = page.locator('#game-root');
+  await page.goto('/');
+
+  await clickCanvasPoint(page, 1125, 625);
+  await clickCanvasPoint(page, 796, 210);
+  await expect(gameRoot).toHaveAttribute('data-scene', 'Squad');
+  await clickCanvasPoint(page, 1065, 600);
+  await expect(gameRoot).toHaveAttribute('data-scene', 'PreMatch');
+  await clickCanvasPoint(page, 640, 248);
+  await expect(gameRoot).toHaveAttribute('data-scene', 'Match');
+  await page.evaluate(() =>
+    window.dispatchEvent(new Event('gma:test-finish-match')),
+  );
+  await expect(gameRoot).toHaveAttribute('data-scene', 'Results');
+  await clickCanvasPoint(page, 640, 610);
+
+  for (let question = 1; question <= 10; question += 1) {
+    await expect(gameRoot).toHaveAttribute('data-quiz-index', String(question));
+    const correctChoice = Number(
+      await gameRoot.getAttribute('data-quiz-correct-choice'),
+    );
+    await clickCanvasPoint(page, 640, ANSWER_Y_FOR_TEST[correctChoice]);
+    await expect(gameRoot).toHaveAttribute('data-quiz-status', 'feedback');
+    await page.waitForTimeout(100);
+    await clickCanvasPoint(page, 640, 650);
+  }
+
+  await clickCanvasPoint(page, 640, 590);
+  await expect(gameRoot).toHaveAttribute('data-scene', 'Rewards');
+  await clickCanvasPoint(page, 640, 620);
+  await expect(gameRoot).toHaveAttribute('data-scene', 'Home');
+
+  await clickCanvasPoint(page, 1125, 625);
+  await clickCanvasPoint(page, 170, 210);
+  await expect(gameRoot).toHaveAttribute('data-scene', 'PreMatch');
+  await clickCanvasPoint(page, 640, 248);
+  await expect(gameRoot).toHaveAttribute('data-scene', 'Match');
+  await expect(gameRoot).toHaveAttribute('data-match-status', 'playing');
+  expect(pageErrors).toEqual([]);
+});
+
 const ANSWER_Y_FOR_TEST = [250, 328, 406, 484] as const;
