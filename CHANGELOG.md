@@ -2,6 +2,7 @@
 
 ## Non publié
 
+- B1-11 : ajout du défi de 10 questions avec corrections expliquées, pièces par difficulté et ticket toutes les cinq bonnes réponses consécutives.
 - B1-10 : ajout de l’écran de résultat avec score géant, buteurs et transition vers le quiz.
 - B1-09 : ajout du HUD complet avec score, chrono, buteurs et panneau de fatigue du joueur sélectionné.
 - B1-08 : ajout d’une IA minimale de formation, soutien et pression, avec gardiens automatiques validés sur 100 simulations.

@@ -48,5 +48,95 @@
     "choices": ["Arbitre", "Défenseur", "Gardien", "Entraîneur"],
     "correctChoice": 2,
     "explanation": "Goalkeeper signifie gardien de but."
+  },
+  {
+    "id": "math-cm2-002",
+    "subject": "mathématiques",
+    "schoolLevel": "CM2",
+    "difficulty": "easy",
+    "prompt": "Combien font 125 + 75 ?",
+    "choices": ["180", "190", "200", "210"],
+    "correctChoice": 2,
+    "explanation": "125 + 75 = 200."
+  },
+  {
+    "id": "math-cm2-003",
+    "subject": "mathématiques",
+    "schoolLevel": "CM2",
+    "difficulty": "medium",
+    "prompt": "Quel est le quart de 100 ?",
+    "choices": ["20", "25", "40", "50"],
+    "correctChoice": 1,
+    "explanation": "100 divisé par 4 donne 25."
+  },
+  {
+    "id": "math-cm2-004",
+    "subject": "mathématiques",
+    "schoolLevel": "CM2",
+    "difficulty": "hard",
+    "prompt": "Un rectangle mesure 8 cm sur 5 cm. Quel est son périmètre ?",
+    "choices": ["13 cm", "26 cm", "40 cm", "80 cm"],
+    "correctChoice": 1,
+    "explanation": "Le périmètre vaut 8 + 5 + 8 + 5, soit 26 cm."
+  },
+  {
+    "id": "math-cm2-005",
+    "subject": "mathématiques",
+    "schoolLevel": "CM2",
+    "difficulty": "easy",
+    "prompt": "Combien font 9 × 6 ?",
+    "choices": ["45", "48", "54", "56"],
+    "correctChoice": 2,
+    "explanation": "9 groupes de 6 donnent 54."
+  },
+  {
+    "id": "math-cm2-006",
+    "subject": "mathématiques",
+    "schoolLevel": "CM2",
+    "difficulty": "medium",
+    "prompt": "Quelle fraction représente la moitié ?",
+    "choices": ["1/3", "1/2", "2/3", "3/4"],
+    "correctChoice": 1,
+    "explanation": "Une moitié correspond à une part sur deux parts égales."
+  },
+  {
+    "id": "math-cm2-007",
+    "subject": "mathématiques",
+    "schoolLevel": "CM2",
+    "difficulty": "hard",
+    "prompt": "Combien de minutes y a-t-il dans 2 h 30 ?",
+    "choices": ["120", "130", "150", "230"],
+    "correctChoice": 2,
+    "explanation": "Deux heures font 120 minutes ; avec 30 minutes, cela fait 150."
+  },
+  {
+    "id": "math-cm2-008",
+    "subject": "mathématiques",
+    "schoolLevel": "CM2",
+    "difficulty": "easy",
+    "prompt": "Quel nombre vient juste après 9 999 ?",
+    "choices": ["9 100", "10 000", "10 001", "99 999"],
+    "correctChoice": 1,
+    "explanation": "Après 9 999 vient 10 000."
+  },
+  {
+    "id": "math-cm2-009",
+    "subject": "mathématiques",
+    "schoolLevel": "CM2",
+    "difficulty": "medium",
+    "prompt": "Combien font 3,5 + 2,4 ?",
+    "choices": ["5,9", "6,9", "5,1", "3,74"],
+    "correctChoice": 0,
+    "explanation": "3,5 + 2,4 = 5,9."
+  },
+  {
+    "id": "math-cm2-010",
+    "subject": "mathématiques",
+    "schoolLevel": "CM2",
+    "difficulty": "hard",
+    "prompt": "Un ballon coûte 24 €. Il est soldé de 6 €. Quel est son nouveau prix ?",
+    "choices": ["18 €", "20 €", "24 €", "30 €"],
+    "correctChoice": 0,
+    "explanation": "24 - 6 = 18 €."
   }
 ]

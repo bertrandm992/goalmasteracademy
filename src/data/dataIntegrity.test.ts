@@ -37,7 +37,13 @@ describe('Build 1 fixture data', () => {
   });
 
   it('provides valid four-choice placeholder questions', () => {
-    expect(questions).toHaveLength(5);
+    expect(questions.length).toBeGreaterThanOrEqual(10);
+    expect(
+      questions.filter(
+        ({ subject, schoolLevel }) =>
+          subject === 'mathématiques' && schoolLevel === 'CM2',
+      ),
+    ).toHaveLength(10);
 
     for (const question of questions) {
       expect(question.choices).toHaveLength(4);

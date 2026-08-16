@@ -97,6 +97,34 @@ export function markResults(
   setMarker('data-results-scorer-count', String(scorerCount));
 }
 
+export function markQuizState(
+  questionIndex: number,
+  status: string,
+  streak: number,
+  correctChoice: number | null,
+): void {
+  setMarker('data-quiz-index', String(questionIndex + 1));
+  setMarker('data-quiz-status', status);
+  setMarker('data-quiz-streak', String(streak));
+  setMarker(
+    'data-quiz-correct-choice',
+    correctChoice === null ? null : String(correctChoice),
+  );
+}
+
+export function markQuizComplete(
+  correctAnswers: number,
+  totalQuestions: number,
+  coinsEarned: number,
+  ticketsEarned: number,
+): void {
+  setMarker('data-quiz-status', 'complete');
+  setMarker('data-quiz-score', `${correctAnswers}-${totalQuestions}`);
+  setMarker('data-quiz-coins', String(coinsEarned));
+  setMarker('data-quiz-tickets', String(ticketsEarned));
+  setMarker('data-quiz-correct-choice', null);
+}
+
 function setMarker(attribute: string, value: string | null): void {
   const gameRoot = document.getElementById(GAME_PARENT_ID);
 

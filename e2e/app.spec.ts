@@ -209,3 +209,35 @@ test('shows final results and continues to the quiz', async ({ page }) => {
   await clickCanvasPoint(page, 640, 610);
   await expect(gameRoot).toHaveAttribute('data-scene', 'Quiz');
 });
+
+test('completes the 10-question quiz and earns streak rewards', async ({
+  page,
+}) => {
+  const gameRoot = page.locator('#game-root');
+  await page.goto('/');
+  await clickCanvasPoint(page, 1125, 625);
+  await clickCanvasPoint(page, 170, 210);
+  await clickCanvasPoint(page, 640, 248);
+  await page.evaluate(() =>
+    window.dispatchEvent(new Event('gma:test-finish-match')),
+  );
+  await clickCanvasPoint(page, 640, 610);
+  await expect(gameRoot).toHaveAttribute('data-scene', 'Quiz');
+
+  for (let question = 1; question <= 10; question += 1) {
+    await expect(gameRoot).toHaveAttribute('data-quiz-index', String(question));
+    const correctChoice = Number(
+      await gameRoot.getAttribute('data-quiz-correct-choice'),
+    );
+    await clickCanvasPoint(page, 640, ANSWER_Y_FOR_TEST[correctChoice]);
+    await expect(gameRoot).toHaveAttribute('data-quiz-status', 'feedback');
+    await page.waitForTimeout(100);
+    await clickCanvasPoint(page, 640, 650);
+  }
+
+  await expect(gameRoot).toHaveAttribute('data-quiz-status', 'complete');
+  await expect(gameRoot).toHaveAttribute('data-quiz-score', '10-10');
+  await expect(gameRoot).toHaveAttribute('data-quiz-tickets', '2');
+});
+
+const ANSWER_Y_FOR_TEST = [250, 328, 406, 484] as const;
