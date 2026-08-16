@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { createInitialGameState } from '../../domain/services/createInitialGameState';
 import {
   BALL_RECOVERY_DISTANCE,
+  BALL_STEAL_DISTANCE,
   MatchEngine,
   MATCH_FIELD,
 } from './MatchEngine';
@@ -46,6 +47,24 @@ describe('MatchEngine', () => {
     expect(state.ball.ownerId).toBe(nearest!.id);
     expect(state.ball.x).toBe(nearest!.x);
     expect(state.ball.y).toBe(nearest!.y);
+  });
+
+  it('protects a new possession before allowing a close opponent to steal', () => {
+    const engine = new MatchEngine(createInitialGameState());
+    const state = engine.getState();
+    const home = state.players.find(({ team }) => team === 'home')!;
+    const away = state.players.find(({ team }) => team === 'away')!;
+    engine.releaseBall(home.x, home.y);
+    away.x = home.x;
+    away.y = home.y;
+
+    expect(engine.tryClaimBall(home.id)).toBe(true);
+    expect(engine.tryClaimBall(away.id)).toBe(false);
+    expect(state.ball.ownerId).toBe(home.id);
+
+    engine.update(600);
+    expect(engine.tryClaimBall(away.id, BALL_STEAL_DISTANCE)).toBe(true);
+    expect(state.ball.ownerId).toBe(away.id);
   });
 
   it('keeps a finite and complete state during a smoke run', () => {

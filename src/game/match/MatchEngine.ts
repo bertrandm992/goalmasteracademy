@@ -48,13 +48,15 @@ export interface MatchSimulationState {
 }
 
 export const MATCH_FIELD = Object.freeze({
-  x: 70,
-  y: 82,
-  width: 1140,
-  height: 570,
+  x: 50,
+  y: 90,
+  width: 1180,
+  height: 480,
 });
 
 export const BALL_RECOVERY_DISTANCE = 115;
+export const BALL_STEAL_DISTANCE = 28;
+const POSSESSION_PROTECTION_MS = 550;
 
 export class MatchEngine {
   private state: MatchSimulationState;
@@ -73,16 +75,46 @@ export class MatchEngine {
     playerId: string,
     maximumDistance = BALL_RECOVERY_DISTANCE,
   ): boolean {
-    if (this.ballRecoveryCooldownMs > 0) return false;
     const player = this.state.players.find(({ id }) => id === playerId);
 
     if (!player) return false;
+    if (this.state.ball.ownerId === playerId) return true;
+    if (this.ballRecoveryCooldownMs > 0) return false;
+
+    const currentOwner = this.state.players.find(
+      ({ id }) => id === this.state.ball.ownerId,
+    );
+    if (currentOwner?.team === player.team) return false;
 
     const distance = Math.hypot(
       player.x - this.state.ball.x,
       player.y - this.state.ball.y,
     );
-    if (distance > maximumDistance) return false;
+    const claimDistance = currentOwner
+      ? Math.min(maximumDistance, BALL_STEAL_DISTANCE)
+      : maximumDistance;
+    const ballSpeed = Math.hypot(
+      this.state.ball.velocityX,
+      this.state.ball.velocityY,
+    );
+    const lastTouchPlayer = this.state.players.find(
+      ({ id }) => id === this.lastTouchPlayerId,
+    );
+    if (
+      ballSpeed > matchConfig.passSpeed &&
+      lastTouchPlayer?.team === player.team
+    ) {
+      return false;
+    }
+    const movingBallClaimDistance =
+      ballSpeed > matchConfig.passSpeed
+        ? 8
+        : ballSpeed > 40
+          ? 52
+          : claimDistance;
+    if (distance > Math.min(claimDistance, movingBallClaimDistance)) {
+      return false;
+    }
 
     this.state.ball.ownerId = player.id;
     this.state.ball.x = player.x;
@@ -90,6 +122,7 @@ export class MatchEngine {
     this.state.ball.velocityX = 0;
     this.state.ball.velocityY = 0;
     this.lastTouchPlayerId = player.id;
+    this.ballRecoveryCooldownMs = POSSESSION_PROTECTION_MS;
     return true;
   }
 

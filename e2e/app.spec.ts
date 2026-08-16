@@ -160,6 +160,18 @@ test('opens the pre-match presentation and launches the match', async ({
   expect(clock).toBeLessThanOrEqual(90);
   await expect(gameRoot).toHaveAttribute('data-match-fatigue', '100');
   await expect(gameRoot).toHaveAttribute('data-match-scorer-count', '0');
+  const selectedPlayer = await gameRoot.getAttribute(
+    'data-match-selected-player',
+  );
+  await expect(gameRoot).toHaveAttribute(
+    'data-match-ball-owner',
+    selectedPlayer ?? '',
+  );
+  await page.waitForTimeout(250);
+  await expect(gameRoot).toHaveAttribute(
+    'data-match-ball-owner',
+    selectedPlayer ?? '',
+  );
 });
 
 test('moves the selected player, sprints and changes selection', async ({
@@ -190,6 +202,37 @@ test('moves the selected player, sprints and changes selection', async ({
     'data-match-selected-player',
     initialPlayer ?? '',
   );
+});
+
+test('moves the selected player with a held virtual joystick', async ({
+  page,
+}) => {
+  const gameRoot = page.locator('#game-root');
+  await page.goto('/');
+  await clickCanvasPoint(page, 1125, 625);
+  await clickCanvasPoint(page, 170, 210);
+  await clickCanvasPoint(page, 640, 248);
+  await expect(gameRoot).toHaveAttribute('data-scene', 'Match');
+
+  const initialX = Number(await gameRoot.getAttribute('data-match-selected-x'));
+  const canvas = page.locator('#game-root canvas');
+  const box = await canvas.boundingBox();
+  if (!box) throw new Error('The match canvas must be visible.');
+  const point = (x: number, y: number) => ({
+    x: box.x + (x / LOGICAL_WIDTH) * box.width,
+    y: box.y + (y / LOGICAL_HEIGHT) * box.height,
+  });
+  const joystick = point(110, 635);
+  const joystickRight = point(155, 635);
+
+  await page.mouse.move(joystick.x, joystick.y);
+  await page.mouse.down();
+  await page.mouse.move(joystickRight.x, joystickRight.y, { steps: 5 });
+  await page.waitForTimeout(350);
+  await page.mouse.up();
+
+  const movedX = Number(await gameRoot.getAttribute('data-match-selected-x'));
+  expect(movedX).toBeGreaterThan(initialX + 10);
 });
 
 test('shows final results and continues to the quiz', async ({ page }) => {

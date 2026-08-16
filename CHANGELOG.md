@@ -2,6 +2,7 @@
 
 ## Non publié
 
+- B1-FIX-01 : stabilisation de la possession, décisions de tir/passe de l’IA, relances des gardiens, joystick maintenu et nouvelle disposition lisible du HUD de match.
 - B1-13 : passe de finition des interactions tactiles, validation de la boucle rejouable et guide de recette enfant sur tablette.
 - B1-12 : ajout de l’écran Récompenses et de la sauvegarde locale des pièces, tickets, séries et progrès du quiz jusqu’au retour à l’accueil.
 - B1-11 : ajout du défi de 10 questions avec corrections expliquées, pièces par difficulté et ticket toutes les cinq bonnes réponses consécutives.

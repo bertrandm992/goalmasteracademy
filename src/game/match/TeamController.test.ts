@@ -50,4 +50,76 @@ describe('TeamController', () => {
     expect(goalkeeper.y).toBeGreaterThan(initialY);
     expect(goalkeeper.x).toBe(goalkeeper.anchorX);
   });
+
+  it('makes an AI ball carrier shoot when it reaches scoring range', () => {
+    const engine = new MatchEngine(createInitialGameState());
+    const controller = new TeamController();
+    const attacker = engine
+      .getState()
+      .players.find(({ team, role }) => team === 'away' && role !== 'G')!;
+    attacker.x = MATCH_FIELD.x + 220;
+    attacker.y = MATCH_FIELD.y + MATCH_FIELD.height / 2;
+    engine.releaseBall(attacker.x, attacker.y);
+    expect(engine.tryClaimBall(attacker.id)).toBe(true);
+
+    controller.update(engine, '__no_controlled_player__', 16);
+
+    expect(engine.getState().ball.ownerId).toBeNull();
+    expect(engine.getState().ball.velocityX).toBeLessThan(0);
+  });
+
+  it('makes a goalkeeper release the ball instead of holding it forever', () => {
+    const engine = new MatchEngine(createInitialGameState());
+    const controller = new TeamController();
+    const goalkeeper = engine
+      .getState()
+      .players.find(({ team, role }) => team === 'home' && role === 'G')!;
+    engine.releaseBall(goalkeeper.x, goalkeeper.y);
+    expect(engine.tryClaimBall(goalkeeper.id)).toBe(true);
+
+    controller.update(engine, '__no_controlled_player__', 16);
+
+    expect(engine.getState().ball.ownerId).toBeNull();
+    expect(engine.getState().ball.velocityX).toBeGreaterThan(0);
+  });
+
+  it('finishes several natural matches with an idle player and coherent goals', () => {
+    for (const deltaMs of [14, 16, 17, 20, 25]) {
+      const engine = new MatchEngine(createInitialGameState());
+      const controller = new TeamController();
+      const controlledId = engine
+        .getState()
+        .players.filter(({ team }) => team === 'home')
+        .sort(
+          (left, right) =>
+            Math.hypot(
+              left.x - engine.getState().ball.x,
+              left.y - engine.getState().ball.y,
+            ) -
+            Math.hypot(
+              right.x - engine.getState().ball.x,
+              right.y - engine.getState().ball.y,
+            ),
+        )[0]!.id;
+
+      while (engine.getState().status === 'playing') {
+        engine.tryClaimBall(controlledId);
+        controller.update(engine, controlledId, deltaMs);
+        engine.update(deltaMs);
+      }
+
+      const state = engine.getState();
+      expect(
+        state.score.home + state.score.away,
+        `natural idle-player match with ${deltaMs} ms steps`,
+      ).toBeGreaterThan(0);
+      expect(state.score.home + state.score.away).toBeLessThanOrEqual(10);
+      expect(state.goalEvents).toHaveLength(
+        state.score.home + state.score.away,
+      );
+      expect(state.goalEvents.every(({ playerId }) => playerId !== null)).toBe(
+        true,
+      );
+    }
+  });
 });

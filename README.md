@@ -39,6 +39,7 @@ La commande `test:e2e:install` télécharge Chromium une seule fois dans un cach
 - B1-11 : Quiz de 10 QCM avec correction, explication et série de cinq réponses.
 - B1-12 : Récompenses et sauvegarde locale de la boucle complète.
 - B1-13 : passe de finition, parcours rejouable et recette enfant/tablette.
+- B1-FIX-01 : correction de la possession, de l’IA, des gardiens, du joystick tactile et du HUD de match après recette de la version publiée.
 
 Le Build 1 est techniquement terminé. La recette enfant se trouve dans [`docs/RECETTE_ENFANT_BUILD_1.md`](docs/RECETTE_ENFANT_BUILD_1.md).
 

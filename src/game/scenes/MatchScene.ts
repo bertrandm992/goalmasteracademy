@@ -43,6 +43,7 @@ export class MatchScene extends Phaser.Scene {
   private virtualMove: MoveVector = { x: 0, y: 0 };
   private virtualSprint = false;
   private joystickPointerId: number | null = null;
+  private joystickKnob?: Phaser.GameObjects.Arc;
   private lastDirection: MoveVector = { x: 1, y: 0 };
   private scoreText?: Phaser.GameObjects.Text;
   private clockText?: Phaser.GameObjects.Text;
@@ -148,13 +149,13 @@ export class MatchScene extends Phaser.Scene {
     this.cameras.main.setBackgroundColor(0x071525);
     this.add.rectangle(640, 360, 1280, 720, 0x071525, 1);
     this.add
-      .text(640, 22, 'GOAL MASTER ACADEMY  ·  MATCH', {
+      .text(70, 24, 'GOAL MASTER ACADEMY  ·  MATCH', {
         color: '#ffffff',
         fontFamily: UI_FONT,
-        fontSize: '20px',
+        fontSize: '17px',
         fontStyle: 'bold',
       })
-      .setOrigin(0.5);
+      .setOrigin(0, 0.5);
   }
 
   private drawPitch(): void {
@@ -231,29 +232,31 @@ export class MatchScene extends Phaser.Scene {
 
   private createMatchHud(): void {
     this.homeScorersText = this.add
-      .text(480, 80, '', {
+      .text(70, 62, '', {
         color: '#f8c43a',
         fontFamily: UI_FONT,
         fontSize: '12px',
         fontStyle: 'bold',
+        wordWrap: { width: 350 },
       })
       .setDepth(11);
     this.awayScorersText = this.add
-      .text(800, 80, '', {
+      .text(1210, 62, '', {
         align: 'right',
         color: '#7bbdff',
         fontFamily: UI_FONT,
         fontSize: '12px',
         fontStyle: 'bold',
+        wordWrap: { width: 350 },
       })
       .setOrigin(1, 0)
       .setDepth(11);
     this.add
-      .rectangle(1060, 686, 360, 46, UI_COLORS.panel, 0.96)
+      .rectangle(480, 648, 500, 56, UI_COLORS.panel, 0.96)
       .setStrokeStyle(2, UI_COLORS.panelLight, 1)
       .setDepth(10);
     this.fatigueText = this.add
-      .text(895, 676, '', {
+      .text(245, 632, '', {
         color: '#ffffff',
         fontFamily: UI_FONT,
         fontSize: '13px',
@@ -312,30 +315,32 @@ export class MatchScene extends Phaser.Scene {
   }
 
   private createControls(): void {
-    const baseX = 130;
-    const baseY = 585;
+    const baseX = 110;
+    const baseY = 635;
     this.add
-      .circle(baseX, baseY, 72, 0x071525, 0.72)
+      .circle(baseX, baseY, 55, 0x071525, 0.82)
       .setStrokeStyle(3, 0xffffff, 0.7)
       .setDepth(8);
-    this.add.circle(baseX, baseY, 30, 0xffffff, 0.32).setDepth(9);
+    this.joystickKnob = this.add
+      .circle(baseX, baseY, 24, 0xffffff, 0.38)
+      .setDepth(9);
     this.add
-      .text(baseX, baseY + 88, 'DÉPLACEMENT', {
+      .text(baseX, 704, 'DÉPLACEMENT', {
         color: '#ffffff',
         fontFamily: UI_FONT,
-        fontSize: '13px',
+        fontSize: '12px',
         fontStyle: 'bold',
       })
       .setOrigin(0.5)
       .setDepth(9);
 
     const sprint = this.add
-      .circle(1135, 585, 60, UI_COLORS.goldDark, 0.95)
+      .circle(1170, 640, 50, UI_COLORS.goldDark, 0.95)
       .setStrokeStyle(3, UI_COLORS.gold, 1)
       .setInteractive()
       .setDepth(8);
     this.add
-      .text(1135, 585, 'SPRINT', {
+      .text(1170, 640, 'SPRINT', {
         color: '#081526',
         fontFamily: UI_FONT,
         fontSize: '17px',
@@ -349,12 +354,12 @@ export class MatchScene extends Phaser.Scene {
     sprint.on('pointerupoutside', () => (this.virtualSprint = false));
 
     const change = this.add
-      .circle(995, 610, 48, UI_COLORS.blue, 0.96)
+      .circle(960, 640, 44, UI_COLORS.blue, 0.96)
       .setStrokeStyle(3, 0xffffff, 0.8)
       .setInteractive()
       .setDepth(8);
     this.add
-      .text(995, 610, 'CHANGER', {
+      .text(960, 640, 'CHANGER', {
         align: 'center',
         color: '#ffffff',
         fontFamily: UI_FONT,
@@ -369,7 +374,7 @@ export class MatchScene extends Phaser.Scene {
       this.refreshSelection();
     });
 
-    this.createActionButton(870, 610, 48, 'PASSE', UI_COLORS.blue, () => {
+    this.createActionButton(860, 640, 44, 'PASSE', UI_COLORS.blue, () => {
       if (!this.engine || !this.selection) return;
       this.engine.pass(
         this.selection.getSelectedPlayerId(),
@@ -377,7 +382,7 @@ export class MatchScene extends Phaser.Scene {
         this.lastDirection.y,
       );
     });
-    this.createActionButton(1105, 445, 55, 'TIR', 0xd9483b, () => {
+    this.createActionButton(1060, 640, 48, 'TIR', 0xd9483b, () => {
       if (!this.engine || !this.selection) return;
       this.engine.shoot(
         this.selection.getSelectedPlayerId(),
@@ -388,7 +393,7 @@ export class MatchScene extends Phaser.Scene {
 
     this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
       if (
-        Phaser.Math.Distance.Between(pointer.x, pointer.y, baseX, baseY) <= 80
+        Phaser.Math.Distance.Between(pointer.x, pointer.y, baseX, baseY) <= 62
       ) {
         this.joystickPointerId = pointer.id;
         this.updateVirtualMove(pointer.x, pointer.y, baseX, baseY);
@@ -400,10 +405,15 @@ export class MatchScene extends Phaser.Scene {
     });
     this.input.on('pointerup', (pointer: Phaser.Input.Pointer) => {
       if (pointer.id === this.joystickPointerId) {
-        this.joystickPointerId = null;
-        this.virtualMove = { x: 0, y: 0 };
+        this.resetVirtualMove(baseX, baseY);
       }
     });
+    this.input.on('pointerupoutside', (pointer: Phaser.Input.Pointer) => {
+      if (pointer.id === this.joystickPointerId) {
+        this.resetVirtualMove(baseX, baseY);
+      }
+    });
+    this.input.on('gameout', () => this.resetVirtualMove(baseX, baseY));
   }
 
   private createActionButton(
@@ -439,8 +449,26 @@ export class MatchScene extends Phaser.Scene {
   ): void {
     const deltaX = x - baseX;
     const deltaY = y - baseY;
-    const length = Math.hypot(deltaX, deltaY) || 1;
-    this.virtualMove = { x: deltaX / length, y: deltaY / length };
+    const distance = Math.hypot(deltaX, deltaY);
+    if (distance < 4) {
+      this.virtualMove = { x: 0, y: 0 };
+      this.joystickKnob?.setPosition(baseX, baseY);
+      return;
+    }
+    const directionX = deltaX / distance;
+    const directionY = deltaY / distance;
+    const knobDistance = Math.min(distance, 38);
+    this.virtualMove = { x: directionX, y: directionY };
+    this.joystickKnob?.setPosition(
+      baseX + directionX * knobDistance,
+      baseY + directionY * knobDistance,
+    );
+  }
+
+  private resetVirtualMove(baseX: number, baseY: number): void {
+    this.joystickPointerId = null;
+    this.virtualMove = { x: 0, y: 0 };
+    this.joystickKnob?.setPosition(baseX, baseY);
   }
 
   private readMoveVector(): MoveVector {
@@ -531,16 +559,17 @@ export class MatchScene extends Phaser.Scene {
     );
     this.fatigueBar?.clear();
     this.fatigueBar?.fillStyle(0x24374b, 1);
-    this.fatigueBar?.fillRoundedRect(895, 696, 320, 7, 4);
+    this.fatigueBar?.fillRoundedRect(245, 664, 470, 8, 4);
     this.fatigueBar?.fillStyle(
       selected.fatigue < 25 ? 0xe44c3a : UI_COLORS.gold,
       1,
     );
-    this.fatigueBar?.fillRoundedRect(895, 696, 3.2 * selected.fatigue, 7, 4);
+    this.fatigueBar?.fillRoundedRect(245, 664, 4.7 * selected.fatigue, 8, 4);
     markMatchHud(
       selectedId,
       Math.round(selected.fatigue),
       state.goalEvents.length,
+      state.ball.ownerId,
     );
   }
 }

@@ -82,10 +82,12 @@ export function markMatchHud(
   playerId: string,
   fatigue: number,
   scorerCount: number,
+  ballOwnerId: string | null,
 ): void {
   setMarker('data-match-fatigue-player', playerId);
   setMarker('data-match-fatigue', String(fatigue));
   setMarker('data-match-scorer-count', String(scorerCount));
+  setMarker('data-match-ball-owner', ballOwnerId ?? 'free');
 }
 
 export function markResults(
