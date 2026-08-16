@@ -2,6 +2,7 @@
 
 ## Non publié
 
+- B1-12 : ajout de l’écran Récompenses et de la sauvegarde locale des pièces, tickets, séries et progrès du quiz jusqu’au retour à l’accueil.
 - B1-11 : ajout du défi de 10 questions avec corrections expliquées, pièces par difficulté et ticket toutes les cinq bonnes réponses consécutives.
 - B1-10 : ajout de l’écran de résultat avec score géant, buteurs et transition vers le quiz.
 - B1-09 : ajout du HUD complet avec score, chrono, buteurs et panneau de fatigue du joueur sélectionné.

@@ -125,6 +125,19 @@ export function markQuizComplete(
   setMarker('data-quiz-correct-choice', null);
 }
 
+export function markRewards(
+  correctAnswers: number,
+  totalQuestions: number,
+  coinsEarned: number,
+  ticketsEarned: number,
+  totalCoins: number,
+): void {
+  setMarker('data-rewards-score', `${correctAnswers}-${totalQuestions}`);
+  setMarker('data-rewards-coins', String(coinsEarned));
+  setMarker('data-rewards-tickets', String(ticketsEarned));
+  setMarker('data-rewards-total-coins', String(totalCoins));
+}
+
 function setMarker(attribute: string, value: string | null): void {
   const gameRoot = document.getElementById(GAME_PARENT_ID);
 

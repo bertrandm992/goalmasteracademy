@@ -209,17 +209,17 @@ export class QuizScene extends Phaser.Scene {
         },
       )
       .setOrigin(0.5);
-    this.add
-      .text(
-        640,
-        560,
-        'Les récompenses seront enregistrées à l’étape suivante.',
-        {
-          color: '#9fb1c6',
-          fontFamily: UI_FONT,
-          fontSize: '18px',
-        },
-      )
-      .setOrigin(0.5);
+    createTextButton(this, {
+      x: 640,
+      y: 590,
+      width: 380,
+      height: 70,
+      label: 'VOIR MES RÉCOMPENSES  →',
+      fillColor: UI_COLORS.goldDark,
+      hoverColor: UI_COLORS.gold,
+      textColor: '#081526',
+      fontSize: 20,
+      onPress: () => this.scene.start('Rewards', { summary }),
+    });
   }
 }

@@ -35,6 +35,10 @@ export function getSaveRepository(scene: Phaser.Scene): SaveRepository {
   return repository;
 }
 
+export function setGameState(scene: Phaser.Scene, state: GameState): void {
+  scene.registry.set(GAME_REGISTRY_KEYS.gameState, state);
+}
+
 export function registerGameServices(
   game: Phaser.Game,
   gameState: GameState,

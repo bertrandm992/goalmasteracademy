@@ -240,4 +240,57 @@ test('completes the 10-question quiz and earns streak rewards', async ({
   await expect(gameRoot).toHaveAttribute('data-quiz-tickets', '2');
 });
 
+test('saves rewards and closes the complete playable loop', async ({
+  page,
+}) => {
+  const storageKey = 'goal-master-academy.save';
+  const gameRoot = page.locator('#game-root');
+  await page.goto('/');
+  await clickCanvasPoint(page, 1125, 625);
+  await clickCanvasPoint(page, 170, 210);
+  await clickCanvasPoint(page, 640, 248);
+  await page.evaluate(() =>
+    window.dispatchEvent(new Event('gma:test-finish-match')),
+  );
+  await clickCanvasPoint(page, 640, 610);
+
+  for (let question = 1; question <= 10; question += 1) {
+    await expect(gameRoot).toHaveAttribute('data-quiz-index', String(question));
+    const correctChoice = Number(
+      await gameRoot.getAttribute('data-quiz-correct-choice'),
+    );
+    await clickCanvasPoint(page, 640, ANSWER_Y_FOR_TEST[correctChoice]);
+    await expect(gameRoot).toHaveAttribute('data-quiz-status', 'feedback');
+    await page.waitForTimeout(100);
+    await clickCanvasPoint(page, 640, 650);
+  }
+
+  await expect(gameRoot).toHaveAttribute('data-quiz-status', 'complete');
+  await clickCanvasPoint(page, 640, 590);
+  await expect(gameRoot).toHaveAttribute('data-scene', 'Rewards');
+  await expect(gameRoot).toHaveAttribute('data-rewards-score', '10-10');
+  await expect(gameRoot).toHaveAttribute('data-rewards-coins', '68');
+  await expect(gameRoot).toHaveAttribute('data-rewards-tickets', '2');
+  await expect(gameRoot).toHaveAttribute('data-rewards-total-coins', '568');
+
+  const savedRewards = await page.evaluate((key) => {
+    const state = JSON.parse(window.localStorage.getItem(key) ?? '{}');
+    return { inventory: state.inventory, quiz: state.quiz };
+  }, storageKey);
+  expect(savedRewards.inventory).toEqual({
+    coins: 568,
+    trainingTickets: 2,
+  });
+  expect(savedRewards.quiz.learnedQuestionIds).toHaveLength(10);
+
+  await clickCanvasPoint(page, 640, 620);
+  await expect(gameRoot).toHaveAttribute('data-scene', 'Home');
+  await page.reload();
+  const reloadedInventory = await page.evaluate((key) => {
+    const state = JSON.parse(window.localStorage.getItem(key) ?? '{}');
+    return state.inventory;
+  }, storageKey);
+  expect(reloadedInventory).toEqual({ coins: 568, trainingTickets: 2 });
+});
+
 const ANSWER_Y_FOR_TEST = [250, 328, 406, 484] as const;
