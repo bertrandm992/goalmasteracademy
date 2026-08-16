@@ -53,4 +53,14 @@ describe('MatchEngine', () => {
       expect(state.players).toHaveLength(22);
     }
   });
+
+  it('moves a player while keeping it inside the pitch', () => {
+    const engine = new MatchEngine(createInitialGameState());
+    const player = engine.getState().players[0]!;
+
+    engine.movePlayer(player.id, -10_000, 10_000);
+
+    expect(player.x).toBe(MATCH_FIELD.x + 20);
+    expect(player.y).toBe(MATCH_FIELD.y + MATCH_FIELD.height - 20);
+  });
 });

@@ -2,6 +2,7 @@
 
 ## Non publié
 
+- B1-06 : ajout du contrôle clavier/tactile, de la sélection d’un joueur et du sprint configurable.
 - B1-05 : ajout du terrain de match, de 22 entités joueurs, d’un ballon récupérable et d’une caméra qui le suit.
 - B1-04 : ajout de l’avant-match avec météo, stade, adversaire, composition et lancement vers la scène Match.
 - B1-03 : ajout de l’écran Mon équipe avec 11 titulaires, banc, échange persistant en deux touches, trois formations et notes de secteurs.

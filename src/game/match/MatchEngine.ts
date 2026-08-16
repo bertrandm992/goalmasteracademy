@@ -67,6 +67,27 @@ export class MatchEngine {
   public releaseBall(x: number, y: number): void {
     this.state = { ...this.state, ball: { x, y, ownerId: null } };
   }
+
+  public movePlayer(playerId: string, deltaX: number, deltaY: number): void {
+    const player = this.state.players.find(({ id }) => id === playerId);
+    if (!player) return;
+
+    player.x = clamp(
+      player.x + deltaX,
+      MATCH_FIELD.x + 20,
+      MATCH_FIELD.x + MATCH_FIELD.width - 20,
+    );
+    player.y = clamp(
+      player.y + deltaY,
+      MATCH_FIELD.y + 20,
+      MATCH_FIELD.y + MATCH_FIELD.height - 20,
+    );
+
+    if (this.state.ball.ownerId === playerId) {
+      this.state.ball.x = player.x;
+      this.state.ball.y = player.y;
+    }
+  }
 }
 
 export function createMatchSimulation(
@@ -127,4 +148,8 @@ function getFormation(formationId: string): Formation {
   const formation = formationsData.find(({ id }) => id === formationId);
   if (!formation) throw new Error(`Unknown formation: ${formationId}`);
   return formation;
+}
+
+function clamp(value: number, minimum: number, maximum: number): number {
+  return Math.min(maximum, Math.max(minimum, value));
 }

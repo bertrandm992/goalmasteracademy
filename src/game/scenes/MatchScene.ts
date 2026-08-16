@@ -2,13 +2,39 @@ import Phaser from 'phaser';
 
 import playersData from '../../data/players.json';
 import { UI_COLORS, UI_FONT } from '../../ui/theme';
+import type { MoveVector } from '../input/InputActionMap';
 import { MatchEngine, MATCH_FIELD } from '../match/MatchEngine';
+import { PlayerController } from '../match/PlayerController';
+import { PlayerSelection } from '../match/PlayerSelection';
 import { getGameState } from '../state/gameRegistry';
-import { markCurrentScene, markMatchWorld } from './sceneMarker';
+import {
+  markCurrentScene,
+  markMatchControl,
+  markMatchWorld,
+} from './sceneMarker';
+
+interface ControlKeys {
+  up: Phaser.Input.Keyboard.Key;
+  down: Phaser.Input.Keyboard.Key;
+  left: Phaser.Input.Keyboard.Key;
+  right: Phaser.Input.Keyboard.Key;
+  sprint: Phaser.Input.Keyboard.Key;
+  change: Phaser.Input.Keyboard.Key;
+}
 
 export class MatchScene extends Phaser.Scene {
   private engine?: MatchEngine;
   private ballSprite?: Phaser.GameObjects.Arc;
+  private selection?: PlayerSelection;
+  private readonly controller = new PlayerController();
+  private readonly playerSprites = new Map<
+    string,
+    Phaser.GameObjects.Container
+  >();
+  private keys?: ControlKeys;
+  private virtualMove: MoveVector = { x: 0, y: 0 };
+  private virtualSprint = false;
+  private joystickPointerId: number | null = null;
 
   public constructor() {
     super('Match');
@@ -17,24 +43,47 @@ export class MatchScene extends Phaser.Scene {
   public create(): void {
     this.engine = new MatchEngine(getGameState(this));
     const state = this.engine.getState();
+    this.selection = new PlayerSelection(state);
 
     markCurrentScene('Match');
     markMatchWorld(state.players.length, true, true);
     this.drawBackground();
     this.drawPitch();
     this.drawPlayers();
+    this.createControls();
+    this.createKeyboard();
     this.ballSprite = this.add
       .circle(state.ball.x, state.ball.y, 10, 0xffffff, 1)
       .setStrokeStyle(3, 0x101820, 1)
       .setDepth(5);
     this.cameras.main.startFollow(this.ballSprite, true, 0.08, 0.08);
     this.cameras.main.setBounds(0, 0, 1280, 720);
+    this.refreshSelection();
   }
 
-  public update(): void {
-    if (!this.engine || !this.ballSprite) return;
+  public update(_time: number, delta: number): void {
+    if (!this.engine || !this.ballSprite || !this.selection) return;
+    const move = this.readMoveVector();
+    const sprint = this.virtualSprint || Boolean(this.keys?.sprint.isDown);
+    const selectedId = this.selection.getSelectedPlayerId();
+
+    if (this.keys && Phaser.Input.Keyboard.JustDown(this.keys.change)) {
+      this.selection.selectNext(this.engine.getState());
+      this.refreshSelection();
+    }
+
+    this.controller.update(this.engine, selectedId, move, sprint, delta);
+    this.engine.tryClaimBall(selectedId);
     const { ball } = this.engine.getState();
     this.ballSprite.setPosition(ball.x, ball.y);
+    this.refreshPlayerPositions();
+
+    if (move.x !== 0 || move.y !== 0) {
+      const player = this.engine
+        .getState()
+        .players.find(({ id }) => id === selectedId);
+      if (player) markMatchControl(selectedId, player.x, player.y, sprint);
+    }
   }
 
   private drawBackground(): void {
@@ -101,12 +150,13 @@ export class MatchScene extends Phaser.Scene {
     this.engine?.getState().players.forEach((entity) => {
       const player = playersData.find(({ id }) => id === entity.id);
       const color = entity.team === 'home' ? UI_COLORS.gold : UI_COLORS.blue;
-      this.add
-        .circle(entity.x, entity.y, 18, color, 1)
+      const container = this.add.container(entity.x, entity.y).setDepth(3);
+      const body = this.add
+        .circle(0, 0, 18, color, 1)
         .setStrokeStyle(3, 0xffffff, 0.9)
         .setDepth(3);
-      this.add
-        .text(entity.x, entity.y, entity.role, {
+      const role = this.add
+        .text(0, 0, entity.role, {
           color: entity.team === 'home' ? '#081526' : '#ffffff',
           fontFamily: UI_FONT,
           fontSize: '10px',
@@ -114,8 +164,8 @@ export class MatchScene extends Phaser.Scene {
         })
         .setOrigin(0.5)
         .setDepth(4);
-      this.add
-        .text(entity.x, entity.y + 26, player?.name ?? entity.id, {
+      const name = this.add
+        .text(0, 26, player?.name ?? entity.id, {
           color: '#ffffff',
           fontFamily: UI_FONT,
           fontSize: '10px',
@@ -125,6 +175,145 @@ export class MatchScene extends Phaser.Scene {
         })
         .setOrigin(0.5)
         .setDepth(4);
+      container.add([body, role, name]);
+      this.playerSprites.set(entity.id, container);
     });
+  }
+
+  private createKeyboard(): void {
+    if (!this.input.keyboard) return;
+    this.keys = this.input.keyboard.addKeys({
+      up: Phaser.Input.Keyboard.KeyCodes.UP,
+      down: Phaser.Input.Keyboard.KeyCodes.DOWN,
+      left: Phaser.Input.Keyboard.KeyCodes.LEFT,
+      right: Phaser.Input.Keyboard.KeyCodes.RIGHT,
+      sprint: Phaser.Input.Keyboard.KeyCodes.SHIFT,
+      change: Phaser.Input.Keyboard.KeyCodes.SPACE,
+    }) as ControlKeys;
+  }
+
+  private createControls(): void {
+    const baseX = 130;
+    const baseY = 585;
+    this.add
+      .circle(baseX, baseY, 72, 0x071525, 0.72)
+      .setStrokeStyle(3, 0xffffff, 0.7)
+      .setDepth(8);
+    this.add.circle(baseX, baseY, 30, 0xffffff, 0.32).setDepth(9);
+    this.add
+      .text(baseX, baseY + 88, 'DÉPLACEMENT', {
+        color: '#ffffff',
+        fontFamily: UI_FONT,
+        fontSize: '13px',
+        fontStyle: 'bold',
+      })
+      .setOrigin(0.5)
+      .setDepth(9);
+
+    const sprint = this.add
+      .circle(1135, 585, 60, UI_COLORS.goldDark, 0.95)
+      .setStrokeStyle(3, UI_COLORS.gold, 1)
+      .setInteractive()
+      .setDepth(8);
+    this.add
+      .text(1135, 585, 'SPRINT', {
+        color: '#081526',
+        fontFamily: UI_FONT,
+        fontSize: '17px',
+        fontStyle: 'bold',
+      })
+      .setOrigin(0.5)
+      .setDepth(9);
+    sprint.on('pointerdown', () => (this.virtualSprint = true));
+    sprint.on('pointerup', () => (this.virtualSprint = false));
+    sprint.on('pointerout', () => (this.virtualSprint = false));
+
+    const change = this.add
+      .circle(995, 610, 48, UI_COLORS.blue, 0.96)
+      .setStrokeStyle(3, 0xffffff, 0.8)
+      .setInteractive()
+      .setDepth(8);
+    this.add
+      .text(995, 610, 'CHANGER', {
+        align: 'center',
+        color: '#ffffff',
+        fontFamily: UI_FONT,
+        fontSize: '12px',
+        fontStyle: 'bold',
+      })
+      .setOrigin(0.5)
+      .setDepth(9);
+    change.on('pointerup', () => {
+      if (!this.engine || !this.selection) return;
+      this.selection.selectNext(this.engine.getState());
+      this.refreshSelection();
+    });
+
+    this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
+      if (
+        Phaser.Math.Distance.Between(pointer.x, pointer.y, baseX, baseY) <= 80
+      ) {
+        this.joystickPointerId = pointer.id;
+        this.updateVirtualMove(pointer.x, pointer.y, baseX, baseY);
+      }
+    });
+    this.input.on('pointermove', (pointer: Phaser.Input.Pointer) => {
+      if (pointer.id === this.joystickPointerId)
+        this.updateVirtualMove(pointer.x, pointer.y, baseX, baseY);
+    });
+    this.input.on('pointerup', (pointer: Phaser.Input.Pointer) => {
+      if (pointer.id === this.joystickPointerId) {
+        this.joystickPointerId = null;
+        this.virtualMove = { x: 0, y: 0 };
+      }
+    });
+  }
+
+  private updateVirtualMove(
+    x: number,
+    y: number,
+    baseX: number,
+    baseY: number,
+  ): void {
+    const deltaX = x - baseX;
+    const deltaY = y - baseY;
+    const length = Math.hypot(deltaX, deltaY) || 1;
+    this.virtualMove = { x: deltaX / length, y: deltaY / length };
+  }
+
+  private readMoveVector(): MoveVector {
+    const keyboardMove = {
+      x:
+        Number(Boolean(this.keys?.right.isDown)) -
+        Number(Boolean(this.keys?.left.isDown)),
+      y:
+        Number(Boolean(this.keys?.down.isDown)) -
+        Number(Boolean(this.keys?.up.isDown)),
+    };
+    return keyboardMove.x !== 0 || keyboardMove.y !== 0
+      ? keyboardMove
+      : this.virtualMove;
+  }
+
+  private refreshPlayerPositions(): void {
+    this.engine
+      ?.getState()
+      .players.forEach((player) =>
+        this.playerSprites.get(player.id)?.setPosition(player.x, player.y),
+      );
+  }
+
+  private refreshSelection(): void {
+    const selectedId = this.selection?.getSelectedPlayerId();
+    this.playerSprites.forEach((sprite, id) =>
+      sprite.setScale(id === selectedId ? 1.28 : 1),
+    );
+    if (selectedId)
+      markMatchControl(
+        selectedId,
+        this.playerSprites.get(selectedId)?.x ?? 0,
+        this.playerSprites.get(selectedId)?.y ?? 0,
+        false,
+      );
   }
 }

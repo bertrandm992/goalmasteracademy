@@ -149,3 +149,33 @@ test('opens the pre-match presentation and launches the match', async ({
   await expect(gameRoot).toHaveAttribute('data-match-ball-valid', 'true');
   await expect(gameRoot).toHaveAttribute('data-match-camera-following', 'true');
 });
+
+test('moves the selected player, sprints and changes selection', async ({
+  page,
+}) => {
+  const gameRoot = page.locator('#game-root');
+  await page.goto('/');
+  await clickCanvasPoint(page, 1125, 625);
+  await clickCanvasPoint(page, 170, 210);
+  await clickCanvasPoint(page, 640, 248);
+  await expect(gameRoot).toHaveAttribute('data-scene', 'Match');
+
+  const initialPlayer = await gameRoot.getAttribute(
+    'data-match-selected-player',
+  );
+  const initialX = Number(await gameRoot.getAttribute('data-match-selected-x'));
+  await page.keyboard.down('Shift');
+  await page.keyboard.down('ArrowRight');
+  await page.waitForTimeout(250);
+  await page.keyboard.up('ArrowRight');
+  await page.keyboard.up('Shift');
+
+  const movedX = Number(await gameRoot.getAttribute('data-match-selected-x'));
+  expect(movedX).toBeGreaterThan(initialX);
+
+  await page.keyboard.press('Space');
+  await expect(gameRoot).not.toHaveAttribute(
+    'data-match-selected-player',
+    initialPlayer ?? '',
+  );
+});

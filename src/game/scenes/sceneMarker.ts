@@ -47,6 +47,18 @@ export function markMatchWorld(
   setMarker('data-match-camera-following', String(cameraFollowing));
 }
 
+export function markMatchControl(
+  playerId: string,
+  x: number,
+  y: number,
+  sprinting: boolean,
+): void {
+  setMarker('data-match-selected-player', playerId);
+  setMarker('data-match-selected-x', x.toFixed(1));
+  setMarker('data-match-selected-y', y.toFixed(1));
+  setMarker('data-match-sprinting', String(sprinting));
+}
+
 function setMarker(attribute: string, value: string | null): void {
   const gameRoot = document.getElementById(GAME_PARENT_ID);
 
