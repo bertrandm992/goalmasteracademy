@@ -28,6 +28,7 @@ La commande `test:e2e:install` télécharge Chromium une seule fois dans un cach
 - B1-00 : socle Vite, Phaser, TypeScript et outillage qualité.
 - B1-01 : GameState versionné, SaveRepository local et données factices.
 - B1-02 : Accueil et Menu huit destinations selon la maquette UX/UI.
-- Prochain ticket : B1-03 — Mon équipe.
+- B1-03 : Mon équipe avec titulaires, remplaçants, échanges, trois formations et notes de secteurs.
+- Prochain ticket : B1-04 — Avant-match.
 
 Les fichiers de référence synchronisés sous `sources/` sont en lecture seule.

@@ -76,7 +76,7 @@ test('navigates from Accueil to Menu and back', async ({ page }) => {
   await expect(gameRoot).toHaveAttribute('data-scene', 'Home');
 });
 
-test('keeps disabled destinations inactive and activates Équipe', async ({
+test('keeps disabled destinations inactive and opens Équipe', async ({
   page,
 }) => {
   const gameRoot = page.locator('#game-root');
@@ -88,5 +88,41 @@ test('keeps disabled destinations inactive and activates Équipe', async ({
   await expect(gameRoot).not.toHaveAttribute('data-menu-selection');
 
   await clickCanvasPoint(page, 796, 210);
-  await expect(gameRoot).toHaveAttribute('data-menu-selection', 'squad');
+  await expect(gameRoot).toHaveAttribute('data-scene', 'Squad');
+  await expect(gameRoot).toHaveAttribute('data-squad-formation', '4-3-3');
+});
+
+test('changes formation and persists a substitute swap', async ({ page }) => {
+  const storageKey = 'goal-master-academy.save';
+  const gameRoot = page.locator('#game-root');
+  await page.goto('/');
+  await clickCanvasPoint(page, 1125, 625);
+  await clickCanvasPoint(page, 796, 210);
+  await expect(gameRoot).toHaveAttribute('data-scene', 'Squad');
+
+  await clickCanvasPoint(page, 1065, 258);
+  await expect(gameRoot).toHaveAttribute('data-squad-formation', '4-4-2');
+
+  await clickCanvasPoint(page, 255, 642);
+  await expect(gameRoot).toHaveAttribute('data-squad-selection', 'gma-12');
+  await clickCanvasPoint(page, 445, 520);
+  await expect(gameRoot).toHaveAttribute('data-squad-swap', 'gma-12:gma-01');
+
+  const savedTeam = await page.evaluate((key) => {
+    const state = JSON.parse(window.localStorage.getItem(key) ?? '{}');
+    return state.team;
+  }, storageKey);
+
+  expect(savedTeam.formationId).toBe('4-4-2');
+  expect(savedTeam.startingPlayerIds[0]).toBe('gma-12');
+  expect(savedTeam.substitutePlayerIds[0]).toBe('gma-01');
+
+  await page.reload();
+  const reloadedTeam = await page.evaluate((key) => {
+    const state = JSON.parse(window.localStorage.getItem(key) ?? '{}');
+    return state.team;
+  }, storageKey);
+
+  expect(reloadedTeam.formationId).toBe('4-4-2');
+  expect(reloadedTeam.startingPlayerIds[0]).toBe('gma-12');
 });

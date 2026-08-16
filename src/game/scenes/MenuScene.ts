@@ -182,7 +182,14 @@ export class MenuScene extends Phaser.Scene {
     buildTicket?: string,
   ): void {
     markMenuSelection(destinationId);
-    const destinationLabel = destinationId === 'squad' ? 'ÉQUIPE' : 'MATCH';
+
+    if (destinationId === 'squad') {
+      this.scene.start('Squad');
+      return;
+    }
+
+    const destinationLabel =
+      destinationId === 'match' ? 'MATCH' : destinationId.toUpperCase();
     this.noticeText?.setText(
       `${destinationLabel} sélectionné · écran livré avec ${buildTicket ?? 'un prochain ticket'}`,
     );

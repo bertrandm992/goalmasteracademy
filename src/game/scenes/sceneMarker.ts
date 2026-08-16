@@ -14,3 +14,26 @@ export function markMenuSelection(destinationId: string | null): void {
 
   gameRoot?.setAttribute('data-menu-selection', destinationId);
 }
+
+export function markSquadSelection(playerId: string | null): void {
+  setMarker('data-squad-selection', playerId);
+}
+
+export function markSquadFormation(formationId: string): void {
+  setMarker('data-squad-formation', formationId);
+}
+
+export function markSquadSwap(swap: string): void {
+  setMarker('data-squad-swap', swap);
+}
+
+function setMarker(attribute: string, value: string | null): void {
+  const gameRoot = document.getElementById(GAME_PARENT_ID);
+
+  if (value === null) {
+    gameRoot?.removeAttribute(attribute);
+    return;
+  }
+
+  gameRoot?.setAttribute(attribute, value);
+}
